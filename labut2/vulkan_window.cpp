@@ -123,6 +123,19 @@ namespace labut2
 		}
 
 		//TODO: initialize GLFW
+		if (GLFW_TRUE != glfwInit())
+		{
+			char const* errMsg = nullptr;
+			glfwGetError (&errMsg);
+			if (!errMsg) errMsg = "<unknown error>";
+			
+			throw lut::Error("GLFW init failed: {}", errMsg);
+		}
+
+		if (!glfwVulkanSupported())
+		{
+			throw lut::Error("GLFW: Vulkan not supported");
+		}
 
 		// Check for instance layers and extensions
 		auto const supportedLayers = detail::get_instance_layers();
@@ -134,6 +147,17 @@ namespace labut2
 
 		//TODO: check that the instance extensions required by GLFW are available,
 		//TODO: and if so, request these to be enabled in the instance creation.
+		std::uint32_t reqExtCount = 0;
+		char const** requiredExt = glfwGetRequiredInstanceExtensions( &reqExtCount);
+
+		for (std::uint32_t i = 0; i < reqExtCount; i++)
+		{
+			if (!supportedExtensions.count(requiredExt[i]))
+			{
+				throw lut::Error( "GLFW/Vulkan: required instance extension {} not supported", requiredExt[i] );
+			}
+			enabledExtensions.emplace_back( requiredExt[i] );
+		}
 
 		// Validation layers support.
 #		if !defined(NDEBUG) // debug builds only
@@ -167,6 +191,27 @@ namespace labut2
 
 		//TODO: create GLFW window
 		//TODO: get VkSurfaceKHR from the window
+		glfwWindowHint( GLFW_CLIENT_API, GLFW_NO_API );
+
+		ret.window = glfwCreateWindow( 1280, 720, "Exercise 3", nullptr, nullptr );
+		if( !ret.window )
+		{
+			char const* errMsg = nullptr;
+			glfwGetError( &errMsg );
+			if( !errMsg ) errMsg = "<unknown error>";
+
+			throw lut::Error( "Unable to create GLFW window\n"
+				"Last error = {}", errMsg
+			);
+		}
+
+		if( auto const res = glfwCreateWindowSurface( ret.instance, ret.window, nullptr, 
+			&ret.surface ); VK_SUCCESS != res )
+		{
+			throw lut::Error( "Unable to create VkSurfaceKHR\n"
+			"glfwCreateWindowSurface() returned {}", lut::to_string(res)
+			);
+		}
 
 		// Select appropriate Vulkan device
 		ret.physicalDevice = select_device( ret.instance, ret.surface );
@@ -186,6 +231,7 @@ namespace labut2
 		std::vector<char const*> enabledDevExtensions;
 
 		//TODO: list necessary extensions here
+		enabledDevExtensions.emplace_back( VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 
 		for( auto const& ext : enabledDevExtensions )
 			std::print( stderr, "Enabling device extension: {}\n", ext );
@@ -196,6 +242,27 @@ namespace labut2
 		std::vector<std::uint32_t> queueFamilyIndices;
 
 		//TODO: logic to select necessary queue families to instantiate
+		if( auto const index = find_queue_family( ret.physicalDevice, VK_QUEUE_GRAPHICS_BIT, ret.surface ) )
+		{
+			ret.graphicsFamilyIndex = *index;
+
+			queueFamilyIndices.emplace_back( *index );
+		}
+		else
+		{
+			auto graphics = find_queue_family( ret.physicalDevice, VK_QUEUE_GRAPHICS_BIT );
+			auto present = find_queue_family( ret.physicalDevice, 0, ret.surface );
+
+			assert( graphics && present );
+
+			ret.graphicsFamilyIndex = *graphics;
+			ret.presentFamilyIndex = *present;
+
+			queueFamilyIndices.emplace_back( *graphics );
+			queueFamilyIndices.emplace_back( *present );
+		}
+		std::print( stderr, "ho\n");
+
 
 		ret.device = create_device( ret.physicalDevice, queueFamilyIndices, enabledDevExtensions );
 
@@ -225,8 +292,61 @@ namespace labut2
 
 	SwapChanges recreate_swapchain( VulkanWindow& aWindow )
 	{
-		//TODO: implement me!
-		throw Error( "Not yet implemented!" );
+		// Remember old format & extents
+		// These are two of the properties that may change. Typically only the extent changes (e.g., window resized),
+		// but the format may in theory also change. If the format changes, we need to recreate additional resources.
+		auto const oldFormat = aWindow.swapchainFormat;
+		auto const oldExtent = aWindow.swapchainExtent;
+
+		// Destroy old objects (except for the old swap chain)
+		// We keep the old swap chain object around, such that we can pass it to vkCreateSwapchainKHR() via the
+		// oldSwapchain member of VkSwapchainCreateInfoKHR.
+		VkSwapchainKHR oldSwapchain = aWindow.swapchain;
+
+		for( auto view : aWindow.swapViews )
+		vkDestroyImageView( aWindow.device, view, nullptr );
+
+		aWindow.swapViews.clear();
+		aWindow.swapImages.clear();
+
+		// Create swap chain
+		std::vector<std::uint32_t> queueFamilyIndices;
+		if( aWindow.presentFamilyIndex != aWindow.graphicsFamilyIndex )
+		{
+			queueFamilyIndices.emplace_back( aWindow.graphicsFamilyIndex );
+			queueFamilyIndices.emplace_back( aWindow.presentFamilyIndex );
+		}
+
+		try
+		{
+			std::tie(aWindow.swapchain, aWindow.swapchainFormat, aWindow.swapchainExtent) = 
+			create_swapchain( aWindow.physicalDevice, aWindow.surface, aWindow.device,
+			aWindow.window, queueFamilyIndices, oldSwapchain );
+		}
+		catch( ... )
+		{
+			// Put back the old swap chain handle into the VulkanWindow; this ensures that the old swap chain is
+			// destroyed when this error branch occurs.
+			aWindow.swapchain = oldSwapchain;
+			throw;
+		}
+
+		// Destroy old swap chain
+		vkDestroySwapchainKHR( aWindow.device, oldSwapchain, nullptr );
+
+		// Get new swap chain images & create associated image views
+		get_swapchain_images( aWindow.device, aWindow.swapchain, aWindow.swapImages );
+		create_swapchain_image_views( aWindow.device, aWindow.swapchainFormat, aWindow.swapImages, aWindow.swapViews );
+	
+		// Determine which swap chain properties have changed and return the information indicating this
+		SwapChanges ret{};
+
+		if( oldExtent.width != aWindow.swapchainExtent.width || oldExtent.height != aWindow.swapchainExtent.height )
+			ret.changedSize = true;
+		if( oldFormat != aWindow.swapchainFormat )
+			ret.changedFormat = true;
+
+		return ret;
 	}
 }
 
@@ -234,14 +354,44 @@ namespace
 {
 	std::vector<VkSurfaceFormatKHR> get_surface_formats( VkPhysicalDevice aPhysicalDev, VkSurfaceKHR aSurface )
 	{
-		//TODO: implement me!
-		throw lut::Error( "Not yet implemented!" );
+		std::uint32_t modeCount = 0;
+		VkResult res = VK_SUCCESS;
+		res = vkGetPhysicalDeviceSurfaceFormatsKHR(aPhysicalDev, aSurface, &modeCount, nullptr);
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get surface formats\n");
+			throw lut::Error("vkGetPhysicalDeviceSurfaceFormatsKHR() returned error {}\n", lut::to_string(res));
+		}
+		std::vector<VkSurfaceFormatKHR> formats(modeCount);
+		res = vkGetPhysicalDeviceSurfaceFormatsKHR(aPhysicalDev, aSurface, &modeCount, formats.data());
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get surface format list\n");
+			throw lut::Error("vkGetPhysicalDeviceSurfaceFormatsKHR() returned error {}\n", lut::to_string(res));
+		}
+		return formats;
 	}
 
 	std::unordered_set<VkPresentModeKHR> get_present_modes( VkPhysicalDevice aPhysicalDev, VkSurfaceKHR aSurface )
 	{
-		//TODO: implement me!
-		throw lut::Error( "Not yet implemented!" );
+		std::uint32_t modeCount = 0;
+		VkResult res = VK_SUCCESS;
+		res = vkGetPhysicalDeviceSurfacePresentModesKHR(aPhysicalDev, aSurface, &modeCount, nullptr);
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get present modes\n");
+			throw lut::Error("vkGetPhysicalDeviceSurfacePresentModesKHR() returned error {}\n", lut::to_string(res));
+		}
+		std::vector<VkPresentModeKHR> present_modes(modeCount);
+		res = vkGetPhysicalDeviceSurfacePresentModesKHR(aPhysicalDev, aSurface, &modeCount, present_modes.data());
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get present mode list\n");
+			throw lut::Error("vkGetPhysicalDeviceSurfacePresentModesKHR() returned error {}\n", lut::to_string(res));
+		}
+		std::unordered_set<VkPresentModeKHR> mode_set(present_modes.begin(), present_modes.end());
+
+		return mode_set;
 	}
 
 	std::tuple<VkSwapchainKHR,VkFormat,VkExtent2D> create_swapchain( VkPhysicalDevice aPhysicalDev, VkSurfaceKHR aSurface, VkDevice aDevice, GLFWwindow* aWindow, std::vector<std::uint32_t> const& aQueueFamilyIndices, VkSwapchainKHR aOldSwapchain )
@@ -250,19 +400,102 @@ namespace
 		auto const modes = get_present_modes( aPhysicalDev, aSurface );
 
 		//TODO: pick appropriate VkSurfaceFormatKHR format.
-		VkSurfaceFormatKHR format{}; // FIXME!
+		assert( !formats.empty() );
+
+		VkSurfaceFormatKHR format = formats[0];
+		for( auto const fmt : formats )
+		{
+			if( VK_FORMAT_R8G8B8A8_SRGB == fmt.format && VK_COLOR_SPACE_SRGB_NONLINEAR_KHR == fmt.colorSpace )
+			{
+				format = fmt;
+				break;
+			}
+
+			if( VK_FORMAT_B8G8R8A8_SRGB == fmt.format && VK_COLOR_SPACE_SRGB_NONLINEAR_KHR == fmt.colorSpace )
+			{
+				format = fmt;
+				break;
+			}
+		}
 
 		//TODO: pick appropriate VkPresentModeKHR
-		VkPresentModeKHR presentMode{}; // FIXME
+		VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
+
+		// Prefer FIFO RELAXED if it’s available.
+		if( modes.count( VK_PRESENT_MODE_FIFO_RELAXED_KHR ) )
+		presentMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
 
 		//TODO: pick image count
-		std::uint32_t imageCount{}; // FIXME
+		VkSurfaceCapabilitiesKHR caps;
+		if( auto const res = vkGetPhysicalDeviceSurfaceCapabilitiesKHR( aPhysicalDev, aSurface, &caps ); VK_SUCCESS != res )
+		{
+			throw lut::Error( "Unable to get surface capabilities\n"
+			"vkGetPhysicalDeviceSurfaceCapabilitiesKHR() returned {}", lut::to_string(res)
+			);
+		}
+
+		std::uint32_t imageCount = 2;
+
+		if( imageCount < caps.minImageCount+1 )
+		imageCount = caps.minImageCount+1;
+
+		if( caps.maxImageCount > 0 && imageCount > caps.maxImageCount )
+		imageCount = caps.maxImageCount;
 
 		//TODO: figure out swap extent
-		VkExtent2D extent{}; // FIXME
+		VkExtent2D extent = caps.currentExtent;
+		if (std::numeric_limits<std::uint32_t>::max() == extent.width)
+		{
+			int width, height;
+			glfwGetFramebufferSize(aWindow, &width, &height);
 
-		// TODO: create swap chain
-		throw lut::Error( "Not yet implemented!" );
+			// Note: we must ensure that the extent is within the range defined by [ minImageExtent, maxImageExtent ].
+			auto const& min = caps.minImageExtent;
+			auto const& max = caps.maxImageExtent;
+
+			extent.width = std::clamp( std::uint32_t(width), min.width, max.width );
+			extent.height = std::clamp( std::uint32_t(height), min.height, max.height );
+		}
+
+		VkSwapchainCreateInfoKHR chainInfo{};
+		chainInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+		chainInfo.surface = aSurface;
+		chainInfo.minImageCount = imageCount;
+		chainInfo.imageFormat = format.format;
+		chainInfo.imageColorSpace = format.colorSpace;
+		chainInfo.imageExtent = extent;
+		chainInfo.imageArrayLayers = 1;
+		chainInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+		chainInfo.preTransform = caps.currentTransform;
+		chainInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+		chainInfo.presentMode = presentMode;
+		chainInfo.clipped = VK_TRUE;
+		chainInfo.oldSwapchain = aOldSwapchain;
+
+		if( aQueueFamilyIndices.size() <= 1 )
+		{
+			chainInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+		}
+		else
+		{
+			// Multiple queues may access this resource. There are two options. SHARING MODE CONCURRENT
+			// allows access from multiple queues without transferring ownership. EXCLUSIVE would require explicit
+			// ownership transfers, which we’re avoiding for now. EXCLUSIVE may result in better performance than
+			// CONCURRENT.
+			chainInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+			chainInfo.queueFamilyIndexCount = std::uint32_t(aQueueFamilyIndices.size());
+			chainInfo.pQueueFamilyIndices = aQueueFamilyIndices.data();
+		}
+
+		VkSwapchainKHR chain = VK_NULL_HANDLE;
+		if (auto const res = vkCreateSwapchainKHR(aDevice, &chainInfo, nullptr, &chain); VK_SUCCESS != res)
+		{
+			throw lut::Error("Unabl to create swap chain\n"
+			"vkCreateSwapchainKHR() returned {}", lut::to_string(res)
+			);
+		}
+
+		return {chain, format.format, extent};
 	}
 
 
@@ -270,16 +503,58 @@ namespace
 	{
 		assert( 0 == aImages.size() );
 
-		// TODO: get swapchain image handles with vkGetSwapchainImagesKHR
-		throw lut::Error( "Not yet implemented!" );
+		std::uint32_t imageCount = 0;
+		VkResult res = VK_SUCCESS;
+		res = vkGetSwapchainImagesKHR(aDevice, aSwapchain, &imageCount, nullptr);
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get swapchain images\n");
+			std::print(stderr, "vkGetSwapchainImagesKHR() returned error {}\n", lut::to_string(res));
+			return;
+		}
+		aImages.resize(imageCount);
+		res = vkGetSwapchainImagesKHR(aDevice, aSwapchain, &imageCount, aImages.data());
+		if (VK_SUCCESS != res)
+		{
+			std::print(stderr, "Error: unable to get swapchain image list\n");
+			std::print(stderr, "vkGetSwapchainImagesKHR() returned error {}\n", lut::to_string(res));
+			return;
+		}
 	}
 
 	void create_swapchain_image_views( VkDevice aDevice, VkFormat aSwapchainFormat, std::vector<VkImage> const& aImages, std::vector<VkImageView>& aViews )
 	{
 		assert( 0 == aViews.size() );
 
-		// TODO: create a VkImageView for each of the VkImages.
-		throw lut::Error( "Not yet implemented!" );
+		for( std::size_t i = 0; i < aImages.size(); ++i )
+		{
+			VkImageViewCreateInfo viewInfo{};
+			viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+			viewInfo.image = aImages[i];
+			viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+			viewInfo.format = aSwapchainFormat;
+			viewInfo.components = VkComponentMapping{
+			VK_COMPONENT_SWIZZLE_IDENTITY,
+			VK_COMPONENT_SWIZZLE_IDENTITY,
+			VK_COMPONENT_SWIZZLE_IDENTITY,
+			VK_COMPONENT_SWIZZLE_IDENTITY
+			};
+
+			viewInfo.subresourceRange = VkImageSubresourceRange{
+				VK_IMAGE_ASPECT_COLOR_BIT,
+				0, 1, 0, 1
+			};
+
+			VkImageView view = VK_NULL_HANDLE;
+			if( auto const res = vkCreateImageView( aDevice, &viewInfo, nullptr, &view ); VK_SUCCESS != res )
+			{
+				throw lut::Error( "Unable to create image view for swap chain image {}\n"
+				"vkCreateImageView() returned {}", i, lut::to_string(res)
+				);
+			}
+			
+			aViews.emplace_back( view );
+		}
 
 		assert( aViews.size() == aImages.size() );
 	}
@@ -296,10 +571,28 @@ namespace
 	// GPUs), you would need to use different logic.
 	std::optional<std::uint32_t> find_queue_family( VkPhysicalDevice aPhysicalDev, VkQueueFlags aQueueFlags, VkSurfaceKHR aSurface )
 	{
-		//TODO: find queue family with the specified queue flags that can 
-		//TODO: present to the surface (if specified)
+		std::uint32_t numQueues = 0;
+		vkGetPhysicalDeviceQueueFamilyProperties( aPhysicalDev, &numQueues, nullptr);
 
-		return {};
+		std::vector<VkQueueFamilyProperties> families( numQueues );
+		vkGetPhysicalDeviceQueueFamilyProperties( aPhysicalDev, &numQueues, families.data());
+
+		for( std::uint32_t i = 0; i < numQueues; ++i )
+		{
+			auto const& family = families[i];
+
+			if( aQueueFlags == (aQueueFlags & family.queueFlags) )
+			{
+				if( VK_NULL_HANDLE == aSurface )
+					return i;
+
+				VkBool32 supported = VK_FALSE;
+				auto const res = vkGetPhysicalDeviceSurfaceSupportKHR( aPhysicalDev, i, aSurface, &supported );
+
+				if( VK_SUCCESS == res && supported )
+				return i;
+			}
+		}
 	}
 
 	VkDevice create_device( VkPhysicalDevice aPhysicalDev, std::vector<std::uint32_t> const& aQueues, std::vector<char const*> const& aEnabledExtensions )
@@ -390,10 +683,28 @@ namespace
 
 		//TODO: additional checks
 		//TODO:  - check that the VK_KHR_swapchain extension is supported
+		auto const exts = lut::detail::get_device_extensions( aPhysicalDev );
+
+		if( !exts.count( VK_KHR_SWAPCHAIN_EXTENSION_NAME ) )
+		{
+			std::print( stderr, "Info: Discarding device ’{}’: extension {} missing\n",
+				props.deviceName, VK_KHR_SWAPCHAIN_EXTENSION_NAME );
+			return -1.f;
+		}
 		//TODO:  - check that there is a queue family that can present to the
 		//TODO:    given surface
+		if( !find_queue_family( aPhysicalDev, 0, aSurface ) )
+		{
+			std::print( stderr, "Info: Discarding device ’{}’: can’t present to surface\n", props.deviceName );
+			return -1.f;
+		}
 		//TODO:  - check that there is a queue family that supports graphics
 		//TODO:    commands
+		if( !find_queue_family( aPhysicalDev, VK_QUEUE_GRAPHICS_BIT ) )
+		{
+			std::print( stderr, "Info: Discarding device ’{}’: no graphics queue family\n", props.deviceName );
+			return -1.f;
+		}
 
 		// Discrete GPU > Integrated GPU > others
 		float score = 0.f;

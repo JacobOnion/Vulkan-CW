@@ -1,0 +1,38 @@
+{
+  "configurations": [
+    {
+      "name": "Linux Debug (GCC)",
+      "compilerPath": "/usr/bin/g++",
+      "intelliSenseMode": "linux-gcc-x64",
+      "cppStandard": "c++23",
+      "cStandard": "c17",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/third_party/vulkan/include",
+        "${workspaceFolder}/third_party/volk/include",
+        "${workspaceFolder}/third_party/glfw/include",
+        "${workspaceFolder}/third_party/glm/include",
+        "${workspaceFolder}/third_party/stb/include",
+        "${workspaceFolder}/third_party/VulkanMemoryAllocator/include",
+        "${workspaceFolder}/third_party/reflect/include",
+        "${workspaceFolder}/third_party/rapidobj/include",
+        "${workspaceFolder}/third_party/tgen/include",
+        "${workspaceFolder}/third_party/zstd"
+      ],
+      "defines": [
+        "_DEBUG=1",
+        "GLM_FORCE_RADIANS=1",
+        "GLM_FORCE_SIZE_T_LENGTH=1",
+        "GLM_ENABLE_EXPERIMENTAL=1"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}",
+          "${workspaceFolder}/third_party"
+        ],
+        "limitSymbolsToIncludedHeaders": false
+      }
+    }
+  ],
+  "version": 4
+}
