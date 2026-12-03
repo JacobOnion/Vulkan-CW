@@ -1,0 +1,10 @@
+#include "data_types.hpp"
+#include "config.hpp"
+#include <vector>
+
+
+lut::PipelineLayout create_pipeline_layout( lut::VulkanContext const& aContext, VkDescriptorSetLayout aSceneLayout, VkDescriptorSetLayout aObjectLayout);
+
+lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
+
+lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const&, VkPipelineLayout);

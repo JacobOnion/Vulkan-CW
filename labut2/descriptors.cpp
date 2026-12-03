@@ -12,7 +12,7 @@ namespace labut2
     {
         VkDescriptorPoolSize const pools[] = {
             { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, aMaxDescriptors },
-            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, aMaxDescriptors }
+            { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3 * aMaxDescriptors } // 3 descriptors per set
         };
 
         VkDescriptorPoolCreateInfo poolInfo{};

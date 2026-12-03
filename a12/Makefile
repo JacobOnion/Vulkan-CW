@@ -75,9 +75,19 @@ GENERATED :=
 OBJECTS :=
 
 GENERATED += $(OBJDIR)/baked_model.o
+GENERATED += $(OBJDIR)/commands.o
+GENERATED += $(OBJDIR)/depth_buffer.o
+GENERATED += $(OBJDIR)/descriptors.o
 GENERATED += $(OBJDIR)/main.o
+GENERATED += $(OBJDIR)/pipeline.o
+GENERATED += $(OBJDIR)/vertex_data.o
 OBJECTS += $(OBJDIR)/baked_model.o
+OBJECTS += $(OBJDIR)/commands.o
+OBJECTS += $(OBJDIR)/depth_buffer.o
+OBJECTS += $(OBJDIR)/descriptors.o
 OBJECTS += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/pipeline.o
+OBJECTS += $(OBJDIR)/vertex_data.o
 
 # Rules
 # #############################################
@@ -144,7 +154,22 @@ endif
 $(OBJDIR)/baked_model.o: baked_model.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/commands.o: commands.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/depth_buffer.o: depth_buffer.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/descriptors.o: descriptors.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/main.o: main.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/pipeline.o: pipeline.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/vertex_data.o: vertex_data.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 

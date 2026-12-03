@@ -5,6 +5,7 @@
 #include <limits>
 #include <vector>
 #include <stdexcept>
+#include <string>
 
 #include <cassert>
 #include <cstddef>
@@ -39,22 +40,404 @@ namespace lut = labut2;
 
 #include "baked_model.hpp"
 
+#include"data_types.hpp"
+#include "config.hpp"
+#include "commands.hpp"
+#include "descriptors.hpp"
+#include "pipeline.hpp"
+#include "depth_buffer.hpp"
+
+#include "vertex_data.hpp"
+
+
 
 namespace
 {
+	// GLFW callbacks
+	void glfw_callback_key_press( GLFWwindow*, int, int, int, int );
+	void glfw_callback_button( GLFWwindow*, int, int, int );
+	void glfw_callback_motion( GLFWwindow*, double, double );
+
+	enum class EInputState
+	{
+		forward,
+		backward,
+		strafeLeft,
+		strafeRight,
+		levitate,
+		sink,
+		fast,
+		slow,
+		mousing,
+		max
+	};
+
+		struct UserState
+		{
+			bool inputMap[std::size_t(EInputState::max)] = {};
+
+			float mouseX = 0.f, mouseY = 0.f;
+			float previousX = 0.f, previousY = 0.f;
+
+			bool wasMousing = false;
+
+			glm::mat4 camera2world = glm::identity<glm::mat4>();
+		};
+
+		void update_user_state( UserState&, float aElapsedTime );
 
 
-	// Local types/structures:
+	// Helpers:
 
+
+	void present_results( 
+		VkQueue, 
+		VkSwapchainKHR, 
+		std::uint32_t aImageIndex, 
+		VkSemaphore,
+		bool& aNeedToRecreateSwapchain
+	);
+
+	void update_scene_uniforms(
+		SceneUniform&,
+		UserState const&,
+		std::uint32_t aFramebufferWidth,
+		std::uint32_t aFramebufferHeight
+	);
 }
 
 int main() try
 {
-	//TODO-implement me.
+	// Create Vulkan Window
+	auto window = lut::make_vulkan_window();
 
+	// Configure user pointer
+	UserState state{};
+
+	glfwSetWindowUserPointer( window.window, &state );
+
+	// Configure the GLFW window
+	glfwSetKeyCallback( window.window, &glfw_callback_key_press );
+	glfwSetMouseButtonCallback( window.window, &glfw_callback_button );
+	glfwSetCursorPosCallback( window.window, &glfw_callback_motion );
+
+	// Create VMA allocator
+	lut::Allocator allocator = lut::create_allocator( window );
+
+	// Initialize resources
+	lut::DescriptorSetLayout sceneLayout = create_scene_descriptor_layout( window );
+	lut::DescriptorSetLayout objectLayout = create_object_descriptor_layout(window);
+
+	lut::DescriptorSetLayout modelLayout = create_model_descriptor_layout( window );
+
+
+	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, objectLayout.handle );
+	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
+	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
+	//lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
+
+	// Create depth buffer
+	lut::ImageWithView depthBuffer = create_depth_buffer( window, allocator );
+
+	lut::CommandPool cpool = lut::create_command_pool( window, VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT );
+	
+	// Set up frame management and semaphores
+	std::size_t frameIndex = 0;
+	std::vector<VkCommandBuffer> cbuffers;
+	std::vector<lut::Fence> frameDone;
+	std::vector<lut::Semaphore> imageAvailable, renderFinished;
+	
+	for( std::size_t i = 0; i < window.swapImages.size(); ++i )
+	{
+		cbuffers.emplace_back( lut::alloc_command_buffer( window, cpool.handle ) );
+		frameDone.emplace_back( lut::create_fence( window.device, VK_FENCE_CREATE_SIGNALED_BIT ) );
+		imageAvailable.emplace_back( lut::create_semaphore( window.device ) );
+		renderFinished.emplace_back( lut::create_semaphore( window.device ) );
+	}
+
+	// TODO: Load mesh data
+	TexturedMesh planeMesh = create_plane_mesh( window, allocator);
+	BakedModel templeModel = load_baked_model(cfg::kTempleModel);
+	std::vector<TempleMesh> templeMeshes;
+	for (int i = 0; i < templeModel.meshes.size(); i++)
+		templeMeshes.push_back(create_temple_mesh(window, allocator, templeModel.meshes[i]));
+	//TempleMesh templeMesh = create_temple_mesh(window, allocator, templeModel.meshes);
+
+	// Create buffer for scene uniforms
+	lut::Buffer sceneUBO = lut::create_buffer(
+	allocator,
+	sizeof(SceneUniform),
+	VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+	0,
+	VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE
+	);
+
+	// Create descriptor pool
+	lut::DescriptorPool dpool = lut::create_descriptor_pool( window );
+
+	//TODO- allocate descriptor set for uniform buffer
+	//TODO- initialize descriptor set with vkUpdateDescriptorSets
+	VkDescriptorSet sceneDescriptors = lut::alloc_desc_set( window, dpool.handle, sceneLayout.handle );
+	{
+		VkWriteDescriptorSet desc[1]{};
+
+		VkDescriptorBufferInfo sceneUboInfo{};
+		sceneUboInfo.buffer = sceneUBO.buffer;
+		sceneUboInfo.range = VK_WHOLE_SIZE;
+
+		desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+		desc[0].dstSet = sceneDescriptors;
+		desc[0].dstBinding = 0;
+		desc[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+		desc[0].descriptorCount = 1;
+		desc[0].pBufferInfo = &sceneUboInfo;
+		
+		
+		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
+		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
+	}
+	
+	//TODO- load textures into image
+	lut::Image floorTex;
+	std::vector<lut::Image> templeTextures;
+	std::vector<lut::ImageView> templeTexViews;
+	{
+		lut::CommandPool loadCmdPool = lut::create_command_pool( window, 
+			VK_COMMAND_POOL_CREATE_TRANSIENT_BIT );
+		
+		floorTex = lut::load_image_texture2d( cfg::kTempleTex, window, loadCmdPool.handle, allocator );
+	
+
+		for (int i = 0; i < templeModel.textures.size(); i++)
+		{
+			lut::Image tex = lut::load_image_texture2d(templeModel.textures[i].path.c_str(), window, loadCmdPool.handle, allocator );
+			templeTextures.push_back(tex);
+			// NOTE: may need to use different formats for each texture
+			templeTexViews.push_back(lut::create_image_view_texture2d(window, tex.image, VK_FORMAT_R8G8B8A8_SRGB));
+		}
+	}
+
+	//TODO- create image view for texture image
+	lut::ImageView floorView = lut::create_image_view_texture2d( window, floorTex.image, VK_FORMAT_R8G8B8A8_SRGB );
+
+
+	//TODO- create default texture sampler
+	lut::Sampler defaultSampler = lut::create_default_sampler( window );
+
+	// Create descriptor set for texture
+	VkDescriptorSet floorDescriptors = lut::alloc_desc_set( window, dpool.handle, objectLayout.handle );
+	{
+		VkWriteDescriptorSet desc[1]{};
+		
+		VkDescriptorImageInfo textureInfo{};
+		textureInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		textureInfo.imageView = floorView.handle;
+		textureInfo.sampler = defaultSampler.handle;
+		
+		desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+		desc[0].dstSet = floorDescriptors;
+		desc[0].dstBinding = 0;
+		desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+		desc[0].descriptorCount = 1;
+		desc[0].pImageInfo = &textureInfo;
+		
+		
+		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
+		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
+	}
+
+	// Create vector of descriptor sets for each material in model
+	std::vector<VkDescriptorSet> templeMatDescriptorSets;
+	templeMatDescriptorSets.reserve(templeModel.materials.size());
+	for (int i = 0; i < templeModel.materials.size(); ++i)
+	{
+		VkDescriptorSet MatDescriptor = lut::alloc_desc_set( window, dpool.handle, modelLayout.handle );
+		{
+			VkWriteDescriptorSet desc[1]{};
+			
+			VkDescriptorImageInfo textureInfo[3] {};
+			textureInfo[0].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			textureInfo[0].imageView = templeTexViews[templeModel.materials[i].baseColorTextureId].handle;
+			textureInfo[0].sampler = defaultSampler.handle;
+
+			textureInfo[1].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			textureInfo[1].imageView = templeTexViews[templeModel.materials[i].roughnessTextureId].handle;
+			textureInfo[1].sampler = defaultSampler.handle;
+
+			textureInfo[2].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			textureInfo[2].imageView = templeTexViews[templeModel.materials[i].metalnessTextureId].handle;
+			textureInfo[2].sampler = defaultSampler.handle;
+
+			desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			desc[0].dstSet = MatDescriptor;
+			desc[0].dstBinding = 0;
+			desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			desc[0].descriptorCount = 3;
+			desc[0].pImageInfo = textureInfo; // Note: removed &
+			
+			constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
+			vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
+		}
+		templeMatDescriptorSets.push_back(MatDescriptor);
+	}
+
+	
+	
+		// Application main loop
+	bool recreateSwapchain = false;
+	auto previousClock = Clock_::now();
+
+	while( !glfwWindowShouldClose( window.window ) )
+	{
+		glfwPollEvents();
+
+		// Recreate swapchain if needed
+		if( recreateSwapchain )
+		{
+			vkDeviceWaitIdle(window.device);
+			lut::recreate_swapchain(window);
+			depthBuffer = create_depth_buffer( window, allocator );
+			renderFinished.clear();
+			
+			for (std::size_t i = 0; i < window.swapImages.size(); i++)
+				renderFinished.emplace_back(lut::create_semaphore(window.device));
+			
+			pipe = create_pipeline(window, pipeLayout.handle);
+			//alphaPipe = create_alpha_pipeline ( window, pipeLayout.handle ); 
+			
+
+			recreateSwapchain = false;
+			continue;
+		}
+
+		// Wait for per-frame resources to be available
+		std::print("size is {}\n", cbuffers.size());
+		frameIndex++;
+		frameIndex %= cbuffers.size();
+		std::print( stderr, "here\n");
+
+		assert ( frameIndex < frameDone.size() );
+
+		if (auto const res = vkWaitForFences(window.device, 1,
+			 &frameDone[frameIndex].handle, VK_TRUE, std::numeric_limits<std::uint64_t>::max()); VK_SUCCESS != res)
+		{
+			throw lut::Error( "Unable to wait for frame fence {}\n"
+				"vkWaitForFences() returned {}", frameIndex, lut::to_string(res)
+			);
+		}
+
+		// Acquire next swap chain image
+		assert( frameIndex < imageAvailable.size() );
+		
+		std::uint32_t imageIndex = 0;
+		std::print("before image\n");
+		auto const acquireRes = vkAcquireNextImageKHR(
+			window.device,
+			window.swapchain,
+			std::numeric_limits<std::uint64_t>::max(),
+			imageAvailable[frameIndex].handle,
+			VK_NULL_HANDLE,
+			&imageIndex
+		);
+
+		// Window has been resized
+		if( VK_SUBOPTIMAL_KHR == acquireRes || VK_ERROR_OUT_OF_DATE_KHR == acquireRes )
+		{
+			recreateSwapchain = true;
+
+			if( VK_ERROR_OUT_OF_DATE_KHR == acquireRes )
+			{
+			// Step back a frame to prevent waiting for barriers that will never return
+			frameIndex = (frameIndex + cbuffers.size() -1) % cbuffers.size();
+			continue;
+			}
+		}
+
+		if ( VK_SUCCESS != acquireRes )
+		{
+			throw lut::Error( "Unable to acquire next swapchain image\n"
+				"vkAcquireNextImageKHR() returned {}", lut::to_string(acquireRes)
+			);
+		}
+
+		// Reset fence
+		// Do this only after AcquireNextImage(), so that we can wait on the same fence again in case the swapchain
+		// had to be re-created.
+		if( auto const res = vkResetFences( window.device, 1, &frameDone[frameIndex].handle ); VK_SUCCESS != res )
+		{
+		 	throw lut::Error( "Unable to reset frame fence {}\n"
+		 		"vkResetFences() returned {}", frameIndex, lut::to_string(res)
+			);
+		}
+
+
+		// Update state
+		auto const now = Clock_::now();
+		auto const dt = std::chrono::duration_cast<Secondsf_>(now-previousClock).count();
+		previousClock = now;
+
+		update_user_state( state, dt );
+
+		// prepare data for this frame
+		SceneUniform sceneUniforms{};
+		update_scene_uniforms( sceneUniforms, state, window.swapchainExtent.width, window.swapchainExtent.height);
+
+		ImageAndView colorTarget;
+		colorTarget.image = window.swapImages[imageIndex];
+		colorTarget.view = window.swapViews[imageIndex];
+
+		ImageAndView depthTarget;
+		depthTarget.image = depthBuffer.image;
+		depthTarget.view = depthBuffer.view;
+
+		FrameTargets targets = FrameTargets {colorTarget,
+			 depthTarget,
+			  window.swapchainExtent};
+
+		SceneContext context = SceneContext {
+			pipeLayout.handle,
+			sceneUBO.buffer,
+			sceneDescriptors,
+			sceneUniforms
+		};
+
+		std::vector<RenderItem> opaques;
+		std::vector<RenderItem> transparents;
+
+		opaques.push_back( RenderItem {
+			pipe.handle,
+			planeMesh.positions.buffer,
+			planeMesh.colors.buffer,
+			planeMesh.vertexCount,
+			floorDescriptors
+		});
+
+		//record and submit commands
+		assert( std::size_t(imageIndex) < window.swapImages.size() );
+		
+		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents);
+		
+		assert(std::size_t(imageIndex) < renderFinished.size());
+
+		submit_commands(window, cbuffers[frameIndex], frameDone[frameIndex].handle,
+			 imageAvailable[frameIndex].handle, renderFinished[imageIndex].handle
+			);
+
+		present_results(window.presentQueue,
+			 window.swapchain,
+			  imageIndex,
+			   renderFinished[imageIndex].handle,
+			    recreateSwapchain);
+				
+	} // End of main application loop
+
+	// Cleanup takes place automatically in the destructors, but we still need
+	// to ensure that all Vulkan commands have finished before that.
+	vkDeviceWaitIdle( window.device );
 
 	return 0;
 }
+
 catch( std::exception const& eErr )
 {
 	std::print( stderr, "\n" );
@@ -63,4 +446,184 @@ catch( std::exception const& eErr )
 }
 
 
+
+namespace
+{
+	void glfw_callback_key_press( GLFWwindow* aWindow, int aKey, int /*aScanCode*/, int aAction, int /*aModifierFlags*/ )
+	{
+		if( GLFW_KEY_ESCAPE == aKey && GLFW_PRESS == aAction )
+		{
+			glfwSetWindowShouldClose( aWindow, GLFW_TRUE );
+		}
+
+
+		auto state = static_cast<UserState*>(glfwGetWindowUserPointer( aWindow ));
+		assert( state );
+		
+		bool const isReleased = (GLFW_RELEASE == aAction);
+		
+		switch( aKey )
+		{
+			case GLFW_KEY_W:
+				state->inputMap[std::size_t(EInputState::forward)] = !isReleased;
+				break;
+			case GLFW_KEY_S:
+				state->inputMap[std::size_t(EInputState::backward)] = !isReleased;
+				break;
+			case GLFW_KEY_A:
+				state->inputMap[std::size_t(EInputState::strafeLeft)] = !isReleased;
+				break;
+			case GLFW_KEY_D:
+				state->inputMap[std::size_t(EInputState::strafeRight)] = !isReleased;
+				break;
+			case GLFW_KEY_E:
+				state->inputMap[std::size_t(EInputState::levitate)] = !isReleased;
+				break;
+			case GLFW_KEY_Q:
+				state->inputMap[std::size_t(EInputState::sink)] = !isReleased;
+				break;
+
+			case GLFW_KEY_LEFT_SHIFT: [[fallthrough]];
+			case GLFW_KEY_RIGHT_SHIFT:
+				state->inputMap[std::size_t(EInputState::fast)] = !isReleased;
+				break;
+			
+			case GLFW_KEY_LEFT_CONTROL: [[fallthrough]];
+			case GLFW_KEY_RIGHT_CONTROL:
+				state->inputMap[std::size_t(EInputState::slow)] = !isReleased;
+				break;
+
+			default:
+			;
+		}
+	}
+
+	void glfw_callback_button( GLFWwindow* aWin, int aBut, int aAct, int )
+	{
+		auto state = static_cast<UserState*>(glfwGetWindowUserPointer( aWin ));
+		assert( state );
+
+		if( GLFW_MOUSE_BUTTON_RIGHT == aBut && GLFW_PRESS == aAct )
+		{
+			auto& flag = state->inputMap[std::size_t(EInputState::mousing)];
+
+			flag = !flag;
+			if( flag )
+				glfwSetInputMode( aWin, GLFW_CURSOR, GLFW_CURSOR_DISABLED );
+			else
+				glfwSetInputMode( aWin, GLFW_CURSOR, GLFW_CURSOR_NORMAL );
+		}
+	}
+
+	void glfw_callback_motion( GLFWwindow* aWin, double aX, double aY )
+	{
+		auto state = static_cast<UserState*>(glfwGetWindowUserPointer( aWin ));
+		assert( state );
+
+		state->mouseX = float(aX);
+		state->mouseY = float(aY);
+	}
+
+
+	void update_user_state( UserState& aState, float aElapsedTime )
+	{
+		auto& cam = aState.camera2world;
+		
+		if( aState.inputMap[std::size_t(EInputState::mousing)] )
+		{
+			// Only update the rotation on the second frame of mouse navigation. This ensures that the previousX
+			// and Y variables are initialized to sensible values.
+			if( aState.wasMousing )
+			{
+				auto const sens = cfg::kCameraMouseSensitivity;
+				auto const dx = sens * (aState.mouseX-aState.previousX);
+				auto const dy = sens * (aState.mouseY-aState.previousY);	
+				cam = cam * glm::rotate( -dy, glm::vec3( 1.f, 0.f, 0.f ) );
+				cam = cam * glm::rotate( -dx, glm::vec3( 0.f, 1.f, 0.f ) );
+			}
+
+			aState.previousX = aState.mouseX;
+			aState.previousY = aState.mouseY;
+			aState.wasMousing = true;
+		}
+		else {
+			aState.wasMousing = false;
+		}
+
+		auto const move = aElapsedTime * cfg::kCameraBaseSpeed *
+			(aState.inputMap[std::size_t(EInputState::fast)] ? cfg::kCameraFastMult:1.f) *
+			(aState.inputMap[std::size_t(EInputState::slow)] ? cfg::kCameraSlowMult:1.f);
+		
+		if( aState.inputMap[std::size_t(EInputState::forward)] )
+			cam = cam * glm::translate( glm::vec3( 0.f, 0.f, -move ) );
+		if( aState.inputMap[std::size_t(EInputState::backward)] )
+			cam = cam * glm::translate( glm::vec3( 0.f, 0.f, +move ) );
+		
+		if( aState.inputMap[std::size_t(EInputState::strafeLeft)] )
+			cam = cam * glm::translate( glm::vec3( -move, 0.f, 0.f ) );
+		if( aState.inputMap[std::size_t(EInputState::strafeRight)] )
+			cam = cam * glm::translate( glm::vec3( +move, 0.f, 0.f ) );
+		
+		if( aState.inputMap[std::size_t(EInputState::levitate)] )
+			cam = cam * glm::translate( glm::vec3( 0.f, +move, 0.f ) );
+		if( aState.inputMap[std::size_t(EInputState::sink)] )
+			cam = cam * glm::translate( glm::vec3( 0.f, -move, 0.f ) );
+	}
+}
+
+
+
+namespace 
+{
+	void update_scene_uniforms( SceneUniform& aSceneUniforms, UserState const& aUserState, std::uint32_t aFramebufferWidth, std::uint32_t aFramebufferHeight )
+	{
+		float const aspect = aFramebufferWidth / float(aFramebufferHeight);
+		
+		aSceneUniforms.projection = glm::perspectiveRH_ZO(
+			lut::Radians( cfg::kCameraFov ).value(),
+			aspect,
+			cfg::kCameraNear,
+			cfg::kCameraFar
+		);
+		aSceneUniforms.projection[1][1] *= -1.f; // mirror Y axis
+		
+		aSceneUniforms.camera = glm::inverse(aUserState.camera2world);
+		
+		aSceneUniforms.projCam = aSceneUniforms.projection * aSceneUniforms.camera;
+	}
+}
+
+
+namespace {
+	void present_results( 
+			VkQueue aPresentQueue, 
+			VkSwapchainKHR aSwapchain, 
+			std::uint32_t aImageIndex, 
+			VkSemaphore aSemaphore,
+			bool& aNeedToRecreateSwapchain
+		)
+	{
+		VkPresentInfoKHR presentInfo{};
+			presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+			presentInfo.waitSemaphoreCount = 1;
+			presentInfo.pWaitSemaphores = &aSemaphore;
+			presentInfo.swapchainCount = 1;
+			presentInfo.pSwapchains = &aSwapchain;
+			presentInfo.pImageIndices = &aImageIndex;
+			presentInfo.pResults = nullptr;
+
+			auto const presentRes = vkQueuePresentKHR(aPresentQueue, &presentInfo);
+
+			if( VK_SUBOPTIMAL_KHR == presentRes || VK_ERROR_OUT_OF_DATE_KHR == presentRes )
+			{
+				aNeedToRecreateSwapchain = true;
+			}
+			else if( VK_SUCCESS != presentRes )
+			{
+				throw lut::Error( "Unable to present swapchain image {}\n"
+					"vkQueuePresentKHR() returned {}", aImageIndex, lut::to_string(presentRes)
+				);
+			}
+	}
+}
 //EOF vim:syntax=cpp:foldmethod=marker:ts=4:noexpandtab: 
