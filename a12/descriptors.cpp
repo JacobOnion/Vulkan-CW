@@ -54,16 +54,16 @@ lut::DescriptorSetLayout create_object_descriptor_layout( lut::VulkanWindow cons
 }
 
 
-lut::DescriptorSetLayout create_temple_descriptor_layout( lut::VulkanWindow const& aWindow )
+lut::DescriptorSetLayout create_model_descriptor_layout( lut::VulkanWindow const& aWindow )
 {
     VkDescriptorSetLayoutBinding bindings[3]{};
 
     for (int i = 0; i < 3; ++i)
     {
-        bindings[0].binding = i; // this must match the shaders
-        bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        bindings[0].descriptorCount = 1;
-        bindings[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+        bindings[i].binding = i; // this must match the shaders
+        bindings[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        bindings[i].descriptorCount = 1;
+        bindings[i].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     }
     VkDescriptorSetLayoutCreateInfo layoutInfo{};
     layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;

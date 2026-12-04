@@ -54,7 +54,9 @@ struct SceneContext
 struct RenderItem
 {
     VkPipeline pipe;
+    VkBuffer index; //new
     VkBuffer pos;
+    VkBuffer norm; // new
     VkBuffer tex;
     std::uint32_t vertCount;
     VkDescriptorSet itemDescriptors;

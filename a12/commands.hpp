@@ -6,7 +6,8 @@ void record_commands(
     FrameTargets aTargets,
     SceneContext aContext,
     std::vector<RenderItem> const& aOpaque,
-    std::vector<RenderItem> const& aTransparent
+    std::vector<RenderItem> const& aTransparent,
+    std::uint32_t aDebugView
 );
 
 

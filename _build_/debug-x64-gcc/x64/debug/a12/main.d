@@ -190,9 +190,13 @@
  /usr/include/c++/14/ext/aligned_buffer.h \
  /usr/include/c++/14/ext/concurrence.h /usr/include/c++/14/bits/align.h \
  /usr/include/c++/14/bits/chrono_io.h /usr/include/c++/14/iomanip \
- /usr/include/c++/14/bits/quoted_string.h /usr/include/c++/14/cassert \
- /usr/include/assert.h /usr/include/c++/14/cstring /usr/include/string.h \
- /usr/include/strings.h ../third_party/glfw/include/GLFW/glfw3.h \
+ /usr/include/c++/14/bits/quoted_string.h /usr/include/c++/14/filesystem \
+ /usr/include/c++/14/bits/fs_fwd.h /usr/include/c++/14/bits/fs_path.h \
+ /usr/include/c++/14/codecvt /usr/include/c++/14/bits/fs_dir.h \
+ /usr/include/c++/14/bits/fs_ops.h /usr/include/c++/14/iostream \
+ /usr/include/c++/14/cassert /usr/include/assert.h \
+ /usr/include/c++/14/cstring /usr/include/string.h /usr/include/strings.h \
+ ../third_party/glfw/include/GLFW/glfw3.h \
  ../third_party/glm/include/glm/glm.hpp \
  ../third_party/glm/include/glm/detail/_fixes.hpp \
  /usr/include/c++/14/cmath /usr/include/math.h \
@@ -677,6 +681,13 @@
 /usr/include/c++/14/bits/chrono_io.h:
 /usr/include/c++/14/iomanip:
 /usr/include/c++/14/bits/quoted_string.h:
+/usr/include/c++/14/filesystem:
+/usr/include/c++/14/bits/fs_fwd.h:
+/usr/include/c++/14/bits/fs_path.h:
+/usr/include/c++/14/codecvt:
+/usr/include/c++/14/bits/fs_dir.h:
+/usr/include/c++/14/bits/fs_ops.h:
+/usr/include/c++/14/iostream:
 /usr/include/c++/14/cassert:
 /usr/include/assert.h:
 /usr/include/c++/14/cstring:

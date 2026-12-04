@@ -14,7 +14,10 @@ namespace cfg
     #define SHADERDIR_ "assets/a12/shaders/"
     inline constexpr char const* kVertShaderPath = SHADERDIR_ "default.vert.spv";
     inline constexpr char const* kFragShaderPath = SHADERDIR_ "default.frag.spv";
-    
+	inline constexpr char const* kDebugFragShaderPath = SHADERDIR_ "debug.frag.spv";
+
+
+
     constexpr char const* kAlphaVertShaderPath = SHADERDIR_ "default.vert.spv";
 	constexpr char const* kAlphaFragShaderPath = SHADERDIR_ "default_alpha.frag.spv"; // DOES NOT EXIST YET
 #		undef SHADERDIR_

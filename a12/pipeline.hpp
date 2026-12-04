@@ -5,6 +5,10 @@
 
 lut::PipelineLayout create_pipeline_layout( lut::VulkanContext const& aContext, VkDescriptorSetLayout aSceneLayout, VkDescriptorSetLayout aObjectLayout);
 
+lut::PipelineLayout create_debug_pipeline_layout( lut::VulkanContext const& aContext, VkDescriptorSetLayout aSceneLayout, VkDescriptorSetLayout aObjectLayout);
+
 lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
+
+lut::Pipeline create_debug_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
 
 lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const&, VkPipelineLayout);

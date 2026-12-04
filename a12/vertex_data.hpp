@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include "baked_model.hpp"
 
 #include "../labut2/vkbuffer.hpp"
 #include "../labut2/allocator.hpp"
@@ -25,6 +26,8 @@ struct TexturedMesh
 
 struct TempleMesh
 {
+	std::uint32_t materialId;
+
 	labut2::Buffer indices;
 	labut2::Buffer positions;
 	labut2::Buffer normals;

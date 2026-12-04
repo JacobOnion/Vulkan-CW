@@ -14,51 +14,24 @@
  /usr/include/bits/types.h /usr/include/bits/typesizes.h \
  /usr/include/bits/time64.h /usr/include/bits/wchar.h \
  /usr/include/bits/stdint-intn.h /usr/include/bits/stdint-uintn.h \
- /usr/include/bits/stdint-least.h ../labut2/vkbuffer.hpp \
- ../third_party/volk/include/volk/volk.h \
- ../third_party/vulkan/include/vulkan/vk_platform.h \
- /usr/lib/gcc/x86_64-redhat-linux/14/include/stddef.h \
- ../third_party/vulkan/include/vulkan/vulkan_core.h \
- ../third_party/vulkan/include/vulkan/vk_platform.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codecs_common.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_encode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_encode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_decode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_decode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_decode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_encode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std_decode.h \
- ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h \
- ../third_party/VulkanMemoryAllocator/include/vk_mem_alloc.h \
- ../third_party/vulkan/include/vulkan/vulkan.h \
- ../third_party/vulkan/include/vulkan/vulkan_core.h \
- ../labut2/allocator.hpp ../labut2/vulkan_context.hpp \
- ../labut2/allocator.hpp ../labut2/vulkan_context.hpp \
- /usr/include/c++/14/limits /usr/include/c++/14/cstring \
- /usr/include/c++/14/bits/version.h /usr/include/string.h \
- /usr/include/bits/types/locale_t.h /usr/include/bits/types/__locale_t.h \
- /usr/include/strings.h ../labut2/error.hpp /usr/include/c++/14/string \
- /usr/include/c++/14/bits/requires_hosted.h \
+ /usr/include/bits/stdint-least.h baked_model.hpp \
+ /usr/include/c++/14/string /usr/include/c++/14/bits/requires_hosted.h \
  /usr/include/c++/14/bits/stringfwd.h \
  /usr/include/c++/14/bits/memoryfwd.h \
  /usr/include/c++/14/bits/char_traits.h \
  /usr/include/c++/14/bits/postypes.h /usr/include/c++/14/cwchar \
  /usr/include/wchar.h /usr/include/bits/floatn.h \
  /usr/include/bits/floatn-common.h \
+ /usr/lib/gcc/x86_64-redhat-linux/14/include/stddef.h \
  /usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h \
  /usr/include/bits/types/wint_t.h /usr/include/bits/types/mbstate_t.h \
  /usr/include/bits/types/__mbstate_t.h /usr/include/bits/types/__FILE.h \
- /usr/include/bits/types/FILE.h /usr/include/c++/14/type_traits \
- /usr/include/c++/14/compare /usr/include/c++/14/concepts \
- /usr/include/c++/14/bits/stl_construct.h /usr/include/c++/14/new \
- /usr/include/c++/14/bits/exception.h /usr/include/c++/14/bits/move.h \
+ /usr/include/bits/types/FILE.h /usr/include/bits/types/locale_t.h \
+ /usr/include/bits/types/__locale_t.h /usr/include/c++/14/type_traits \
+ /usr/include/c++/14/bits/version.h /usr/include/c++/14/compare \
+ /usr/include/c++/14/concepts /usr/include/c++/14/bits/stl_construct.h \
+ /usr/include/c++/14/new /usr/include/c++/14/bits/exception.h \
+ /usr/include/c++/14/bits/move.h \
  /usr/include/c++/14/bits/stl_iterator_base_types.h \
  /usr/include/c++/14/bits/iterator_concepts.h \
  /usr/include/c++/14/bits/ptr_traits.h \
@@ -128,8 +101,88 @@
  /usr/include/c++/14/bits/memory_resource.h /usr/include/c++/14/cstddef \
  /usr/include/c++/14/bits/uses_allocator.h \
  /usr/include/c++/14/bits/uses_allocator_args.h /usr/include/c++/14/tuple \
- /usr/include/c++/14/bits/ranges_util.h /usr/include/c++/14/format \
- /usr/include/c++/14/array /usr/include/c++/14/charconv \
+ /usr/include/c++/14/bits/ranges_util.h /usr/include/c++/14/vector \
+ /usr/include/c++/14/bits/stl_uninitialized.h \
+ /usr/include/c++/14/bits/stl_vector.h \
+ /usr/include/c++/14/bits/stl_bvector.h \
+ /usr/include/c++/14/bits/vector.tcc \
+ ../third_party/glm/include/glm/vec2.hpp \
+ ../third_party/glm/include/glm/./ext/vector_bool2.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/type_vec2.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/qualifier.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/setup.hpp \
+ /usr/include/c++/14/cassert /usr/include/assert.h \
+ ../third_party/glm/include/glm/./ext/../detail/../simd/platform.h \
+ ../third_party/glm/include/glm/./ext/../detail/type_vec2.inl \
+ ../third_party/glm/include/glm/./ext/../detail/./compute_vector_relational.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/./setup.hpp \
+ /usr/include/c++/14/limits \
+ ../third_party/glm/include/glm/./ext/vector_bool2_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_float2.hpp \
+ ../third_party/glm/include/glm/./ext/vector_float2_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_double2.hpp \
+ ../third_party/glm/include/glm/./ext/vector_double2_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_int2.hpp \
+ ../third_party/glm/include/glm/./ext/vector_int2_sized.hpp \
+ ../third_party/glm/include/glm/./ext/../ext/scalar_int_sized.hpp \
+ ../third_party/glm/include/glm/./ext/../ext/../detail/setup.hpp \
+ ../third_party/glm/include/glm/./ext/vector_uint2.hpp \
+ ../third_party/glm/include/glm/./ext/vector_uint2_sized.hpp \
+ ../third_party/glm/include/glm/./ext/../ext/scalar_uint_sized.hpp \
+ ../third_party/glm/include/glm/vec3.hpp \
+ ../third_party/glm/include/glm/./ext/vector_bool3.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/type_vec3.hpp \
+ ../third_party/glm/include/glm/./ext/../detail/type_vec3.inl \
+ ../third_party/glm/include/glm/./ext/../detail/compute_vector_decl.hpp \
+ /usr/include/c++/14/functional /usr/include/c++/14/bits/std_function.h \
+ /usr/include/c++/14/typeinfo /usr/include/c++/14/unordered_map \
+ /usr/include/c++/14/bits/unordered_map.h \
+ /usr/include/c++/14/bits/hashtable.h \
+ /usr/include/c++/14/bits/hashtable_policy.h \
+ /usr/include/c++/14/ext/aligned_buffer.h \
+ /usr/include/c++/14/bits/enable_special_members.h \
+ /usr/include/c++/14/bits/node_handle.h \
+ /usr/include/c++/14/bits/erase_if.h /usr/include/c++/14/array \
+ /usr/include/c++/14/bits/move_only_function.h \
+ /usr/include/c++/14/bits/mofunc_impl.h \
+ ../third_party/glm/include/glm/./ext/../detail/_vectorize.hpp \
+ ../third_party/glm/include/glm/./ext/vector_bool3_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_float3.hpp \
+ ../third_party/glm/include/glm/./ext/vector_float3_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_double3.hpp \
+ ../third_party/glm/include/glm/./ext/vector_double3_precision.hpp \
+ ../third_party/glm/include/glm/./ext/vector_int3.hpp \
+ ../third_party/glm/include/glm/./ext/vector_int3_sized.hpp \
+ ../third_party/glm/include/glm/./ext/vector_uint3.hpp \
+ ../third_party/glm/include/glm/./ext/vector_uint3_sized.hpp \
+ ../labut2/vkbuffer.hpp ../third_party/volk/include/volk/volk.h \
+ ../third_party/vulkan/include/vulkan/vk_platform.h \
+ ../third_party/vulkan/include/vulkan/vulkan_core.h \
+ ../third_party/vulkan/include/vulkan/vk_platform.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codecs_common.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_encode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_encode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_decode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_decode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_decode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_encode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std_decode.h \
+ ../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h \
+ ../third_party/VulkanMemoryAllocator/include/vk_mem_alloc.h \
+ ../third_party/vulkan/include/vulkan/vulkan.h \
+ ../third_party/vulkan/include/vulkan/vulkan_core.h \
+ ../labut2/allocator.hpp ../labut2/vulkan_context.hpp \
+ ../labut2/allocator.hpp ../labut2/vulkan_context.hpp \
+ /usr/include/c++/14/cstring /usr/include/string.h /usr/include/strings.h \
+ ../labut2/error.hpp /usr/include/c++/14/format \
+ /usr/include/c++/14/charconv \
  /usr/include/c++/14/x86_64-redhat-linux/bits/error_constants.h \
  /usr/include/c++/14/locale /usr/include/c++/14/bits/locale_classes.h \
  /usr/include/c++/14/ext/atomicity.h \
@@ -158,7 +211,7 @@
  /usr/include/c++/14/stdexcept /usr/include/c++/14/exception \
  /usr/include/c++/14/bits/exception_ptr.h \
  /usr/include/c++/14/bits/cxxabi_init_exception.h \
- /usr/include/c++/14/typeinfo /usr/include/c++/14/bits/nested_exception.h \
+ /usr/include/c++/14/bits/nested_exception.h \
  /usr/include/c++/14/streambuf /usr/include/c++/14/bits/streambuf.tcc \
  /usr/include/c++/14/bits/streambuf_iterator.h \
  /usr/include/c++/14/x86_64-redhat-linux/bits/ctype_inline.h \
@@ -169,7 +222,6 @@
  /usr/include/libintl.h /usr/include/c++/14/bits/codecvt.h \
  /usr/include/c++/14/bits/locale_facets_nonio.tcc \
  /usr/include/c++/14/bits/locale_conv.h /usr/include/c++/14/optional \
- /usr/include/c++/14/bits/enable_special_members.h \
  /usr/include/c++/14/span /usr/include/c++/14/variant \
  /usr/include/c++/14/bits/parse_numbers.h \
  /usr/include/c++/14/bits/ranges_algobase.h \
@@ -185,12 +237,10 @@
  /usr/include/c++/14/bits/basic_ios.tcc /usr/include/c++/14/ostream \
  /usr/include/c++/14/bits/ostream.tcc \
  /usr/include/c++/14/bits/istream.tcc \
- /usr/include/c++/14/bits/sstream.tcc \
- /usr/include/c++/14/bits/stl_uninitialized.h ../labut2/synch.hpp \
+ /usr/include/c++/14/bits/sstream.tcc ../labut2/synch.hpp \
  ../labut2/vkobject.hpp ../labut2/vkobject.inl \
  /usr/include/c++/14/utility /usr/include/c++/14/bits/stl_relops.h \
- /usr/include/c++/14/cassert /usr/include/assert.h ../labut2/commands.hpp \
- ../labut2/to_string.hpp
+ ../labut2/commands.hpp ../labut2/to_string.hpp
 /usr/include/stdc-predef.h:
 vertex_data.hpp:
 /usr/include/c++/14/cstdint:
@@ -216,43 +266,7 @@ vertex_data.hpp:
 /usr/include/bits/stdint-intn.h:
 /usr/include/bits/stdint-uintn.h:
 /usr/include/bits/stdint-least.h:
-../labut2/vkbuffer.hpp:
-../third_party/volk/include/volk/volk.h:
-../third_party/vulkan/include/vulkan/vk_platform.h:
-/usr/lib/gcc/x86_64-redhat-linux/14/include/stddef.h:
-../third_party/vulkan/include/vulkan/vulkan_core.h:
-../third_party/vulkan/include/vulkan/vk_platform.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codecs_common.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_encode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_encode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_decode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_decode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_decode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_encode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std_decode.h:
-../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h:
-../third_party/VulkanMemoryAllocator/include/vk_mem_alloc.h:
-../third_party/vulkan/include/vulkan/vulkan.h:
-../third_party/vulkan/include/vulkan/vulkan_core.h:
-../labut2/allocator.hpp:
-../labut2/vulkan_context.hpp:
-../labut2/allocator.hpp:
-../labut2/vulkan_context.hpp:
-/usr/include/c++/14/limits:
-/usr/include/c++/14/cstring:
-/usr/include/c++/14/bits/version.h:
-/usr/include/string.h:
-/usr/include/bits/types/locale_t.h:
-/usr/include/bits/types/__locale_t.h:
-/usr/include/strings.h:
-../labut2/error.hpp:
+baked_model.hpp:
 /usr/include/c++/14/string:
 /usr/include/c++/14/bits/requires_hosted.h:
 /usr/include/c++/14/bits/stringfwd.h:
@@ -263,13 +277,17 @@ vertex_data.hpp:
 /usr/include/wchar.h:
 /usr/include/bits/floatn.h:
 /usr/include/bits/floatn-common.h:
+/usr/lib/gcc/x86_64-redhat-linux/14/include/stddef.h:
 /usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h:
 /usr/include/bits/types/wint_t.h:
 /usr/include/bits/types/mbstate_t.h:
 /usr/include/bits/types/__mbstate_t.h:
 /usr/include/bits/types/__FILE.h:
 /usr/include/bits/types/FILE.h:
+/usr/include/bits/types/locale_t.h:
+/usr/include/bits/types/__locale_t.h:
 /usr/include/c++/14/type_traits:
+/usr/include/c++/14/bits/version.h:
 /usr/include/c++/14/compare:
 /usr/include/c++/14/concepts:
 /usr/include/c++/14/bits/stl_construct.h:
@@ -377,8 +395,97 @@ vertex_data.hpp:
 /usr/include/c++/14/bits/uses_allocator_args.h:
 /usr/include/c++/14/tuple:
 /usr/include/c++/14/bits/ranges_util.h:
-/usr/include/c++/14/format:
+/usr/include/c++/14/vector:
+/usr/include/c++/14/bits/stl_uninitialized.h:
+/usr/include/c++/14/bits/stl_vector.h:
+/usr/include/c++/14/bits/stl_bvector.h:
+/usr/include/c++/14/bits/vector.tcc:
+../third_party/glm/include/glm/vec2.hpp:
+../third_party/glm/include/glm/./ext/vector_bool2.hpp:
+../third_party/glm/include/glm/./ext/../detail/type_vec2.hpp:
+../third_party/glm/include/glm/./ext/../detail/qualifier.hpp:
+../third_party/glm/include/glm/./ext/../detail/setup.hpp:
+/usr/include/c++/14/cassert:
+/usr/include/assert.h:
+../third_party/glm/include/glm/./ext/../detail/../simd/platform.h:
+../third_party/glm/include/glm/./ext/../detail/type_vec2.inl:
+../third_party/glm/include/glm/./ext/../detail/./compute_vector_relational.hpp:
+../third_party/glm/include/glm/./ext/../detail/./setup.hpp:
+/usr/include/c++/14/limits:
+../third_party/glm/include/glm/./ext/vector_bool2_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_float2.hpp:
+../third_party/glm/include/glm/./ext/vector_float2_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_double2.hpp:
+../third_party/glm/include/glm/./ext/vector_double2_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_int2.hpp:
+../third_party/glm/include/glm/./ext/vector_int2_sized.hpp:
+../third_party/glm/include/glm/./ext/../ext/scalar_int_sized.hpp:
+../third_party/glm/include/glm/./ext/../ext/../detail/setup.hpp:
+../third_party/glm/include/glm/./ext/vector_uint2.hpp:
+../third_party/glm/include/glm/./ext/vector_uint2_sized.hpp:
+../third_party/glm/include/glm/./ext/../ext/scalar_uint_sized.hpp:
+../third_party/glm/include/glm/vec3.hpp:
+../third_party/glm/include/glm/./ext/vector_bool3.hpp:
+../third_party/glm/include/glm/./ext/../detail/type_vec3.hpp:
+../third_party/glm/include/glm/./ext/../detail/type_vec3.inl:
+../third_party/glm/include/glm/./ext/../detail/compute_vector_decl.hpp:
+/usr/include/c++/14/functional:
+/usr/include/c++/14/bits/std_function.h:
+/usr/include/c++/14/typeinfo:
+/usr/include/c++/14/unordered_map:
+/usr/include/c++/14/bits/unordered_map.h:
+/usr/include/c++/14/bits/hashtable.h:
+/usr/include/c++/14/bits/hashtable_policy.h:
+/usr/include/c++/14/ext/aligned_buffer.h:
+/usr/include/c++/14/bits/enable_special_members.h:
+/usr/include/c++/14/bits/node_handle.h:
+/usr/include/c++/14/bits/erase_if.h:
 /usr/include/c++/14/array:
+/usr/include/c++/14/bits/move_only_function.h:
+/usr/include/c++/14/bits/mofunc_impl.h:
+../third_party/glm/include/glm/./ext/../detail/_vectorize.hpp:
+../third_party/glm/include/glm/./ext/vector_bool3_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_float3.hpp:
+../third_party/glm/include/glm/./ext/vector_float3_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_double3.hpp:
+../third_party/glm/include/glm/./ext/vector_double3_precision.hpp:
+../third_party/glm/include/glm/./ext/vector_int3.hpp:
+../third_party/glm/include/glm/./ext/vector_int3_sized.hpp:
+../third_party/glm/include/glm/./ext/vector_uint3.hpp:
+../third_party/glm/include/glm/./ext/vector_uint3_sized.hpp:
+../labut2/vkbuffer.hpp:
+../third_party/volk/include/volk/volk.h:
+../third_party/vulkan/include/vulkan/vk_platform.h:
+../third_party/vulkan/include/vulkan/vulkan_core.h:
+../third_party/vulkan/include/vulkan/vk_platform.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codecs_common.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_encode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_encode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h264std_decode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_h265std_decode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_decode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_av1std_encode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std_decode.h:
+../third_party/vulkan/include/vk_video/vulkan_video_codec_vp9std.h:
+../third_party/VulkanMemoryAllocator/include/vk_mem_alloc.h:
+../third_party/vulkan/include/vulkan/vulkan.h:
+../third_party/vulkan/include/vulkan/vulkan_core.h:
+../labut2/allocator.hpp:
+../labut2/vulkan_context.hpp:
+../labut2/allocator.hpp:
+../labut2/vulkan_context.hpp:
+/usr/include/c++/14/cstring:
+/usr/include/string.h:
+/usr/include/strings.h:
+../labut2/error.hpp:
+/usr/include/c++/14/format:
 /usr/include/c++/14/charconv:
 /usr/include/c++/14/x86_64-redhat-linux/bits/error_constants.h:
 /usr/include/c++/14/locale:
@@ -425,7 +532,6 @@ vertex_data.hpp:
 /usr/include/c++/14/exception:
 /usr/include/c++/14/bits/exception_ptr.h:
 /usr/include/c++/14/bits/cxxabi_init_exception.h:
-/usr/include/c++/14/typeinfo:
 /usr/include/c++/14/bits/nested_exception.h:
 /usr/include/c++/14/streambuf:
 /usr/include/c++/14/bits/streambuf.tcc:
@@ -441,7 +547,6 @@ vertex_data.hpp:
 /usr/include/c++/14/bits/locale_facets_nonio.tcc:
 /usr/include/c++/14/bits/locale_conv.h:
 /usr/include/c++/14/optional:
-/usr/include/c++/14/bits/enable_special_members.h:
 /usr/include/c++/14/span:
 /usr/include/c++/14/variant:
 /usr/include/c++/14/bits/parse_numbers.h:
@@ -465,13 +570,10 @@ vertex_data.hpp:
 /usr/include/c++/14/bits/ostream.tcc:
 /usr/include/c++/14/bits/istream.tcc:
 /usr/include/c++/14/bits/sstream.tcc:
-/usr/include/c++/14/bits/stl_uninitialized.h:
 ../labut2/synch.hpp:
 ../labut2/vkobject.hpp:
 ../labut2/vkobject.inl:
 /usr/include/c++/14/utility:
 /usr/include/c++/14/bits/stl_relops.h:
-/usr/include/c++/14/cassert:
-/usr/include/assert.h:
 ../labut2/commands.hpp:
 ../labut2/to_string.hpp:

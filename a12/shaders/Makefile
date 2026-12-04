@@ -30,6 +30,7 @@ endef
 
 CUSTOM :=
 
+CUSTOM += ../../assets/a12/shaders/debug.frag.spv
 CUSTOM += ../../assets/a12/shaders/default.frag.spv
 CUSTOM += ../../assets/a12/shaders/default.vert.spv
 CUSTOM += ../../assets/a12/shaders/fullscreen.vert.spv
@@ -62,6 +63,10 @@ clean:
 # File Rules
 # #############################################
 
+../../assets/a12/shaders/debug.frag.spv: debug.frag
+	@echo "GLSLC: [FRAG] 'debug.frag'"
+	$(SILENT) mkdir -p "../../assets/a12/shaders"
+	$(SILENT) "../../third_party/glslc/glslc-linux-x86_64" -O --target-env=vulkan1.4 --target-spv=spv1.5  -o "../../assets/a12/shaders/debug.frag.spv" "debug.frag"
 ../../assets/a12/shaders/default.frag.spv: default.frag
 	@echo "GLSLC: [FRAG] 'default.frag'"
 	$(SILENT) mkdir -p "../../assets/a12/shaders"

@@ -6,7 +6,8 @@ void record_commands(
     FrameTargets aTargets,
     SceneContext aContext,
     std::vector<RenderItem> const& aOpaque,
-    std::vector<RenderItem> const& aTransparent)
+    std::vector<RenderItem> const& aTransparent,
+	std::uint32_t aDebugView)
 {
     // Begin recording commands
 		VkCommandBufferBeginInfo begInfo{};
@@ -20,6 +21,10 @@ void record_commands(
 				"vkBeginCommandBuffer() returned {}", lut::to_string(res)
 			);
 		}
+		
+		// Upload debug view
+		if (aDebugView != 0)
+			vkCmdPushConstants(aCmdBuff, aContext.pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aDebugView), &aDebugView);
 
 
 		// Upload scene uniforms
@@ -109,12 +114,14 @@ void record_commands(
             vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.pipelineLayout, 
                 1, 1, &item.itemDescriptors, 0, nullptr );
 
-            VkBuffer buffers[2] = {item.pos, item.tex};
-            VkDeviceSize offset[2]{};
+            VkBuffer buffers[3] = {item.pos, item.norm, item.tex};
+            VkDeviceSize offset[3]{};
 
-            vkCmdBindVertexBuffers (aCmdBuff, 0, 2, buffers, offset);
+            vkCmdBindVertexBuffers (aCmdBuff, 0, 3, buffers, offset);
+			vkCmdBindIndexBuffer( aCmdBuff, item.index, 0, VK_INDEX_TYPE_UINT32);
 
-            vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0);
+            //vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0);
+			vkCmdDrawIndexed(aCmdBuff, item.vertCount, 1, 0, 0, 0);
         }
 
 		// Draw sprite
@@ -130,7 +137,7 @@ void record_commands(
 
             vkCmdBindVertexBuffers( aCmdBuff, 0, 2, spriteBuffers, spriteOffsets );
 
-            vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0 );
+			vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0 );
         }
 	
 		// Draw a triangle = three vertices

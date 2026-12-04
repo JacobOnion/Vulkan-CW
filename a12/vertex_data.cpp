@@ -506,34 +506,38 @@ TexturedMesh create_sprite_mesh( labut2::VulkanContext const& aContext, labut2::
 
 
 
-TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Allocator const& aAllocator, BakedMeshData aMeshData)
+TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Allocator const& aAllocator, BakedMeshData const& aMeshData)
 {
+	const VkDeviceSize indexBytes = aMeshData.indices.size() * sizeof(std::uint32_t);
+	const VkDeviceSize positionBytes = aMeshData.positions.size() * sizeof(glm::vec3);
+	const VkDeviceSize normalBytes = aMeshData.normals.size() * sizeof(glm::vec3);
+	const VkDeviceSize texcoordBytes = aMeshData.texcoords.size() * sizeof(glm::vec2);
 
 	// Create final buffers
 	lut::Buffer vertexIndexGPU = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.indices),
-		VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+		indexBytes,
+		VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
 		0, // no additional VmaAllocationCreateFlags
 		VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE // or just VMA MEMORY USAGE AUTO
 	);
 	lut::Buffer vertexPosGPU = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.positions),
+		positionBytes,
 		VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
 		0, // no additional VmaAllocationCreateFlags
 		VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE // or just VMA MEMORY USAGE AUTO
 	);
 	lut::Buffer vertexNormGPU = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.normals),
+		normalBytes,
 		VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
 		0, // no additional VmaAllocationCreateFlags
 		VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE // or just VMA MEMORY USAGE AUTO
 	);
 	lut::Buffer vertexColGPU = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.texcoords),
+		texcoordBytes,
 		VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
 		0, // no additional VmaAllocationCreateFlags
 		VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE // or just VMA MEMORY USAGE AUTO
@@ -542,25 +546,25 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 
 	lut::Buffer IndexStaging = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.indices),
+		indexBytes,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 		VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 	);
 	lut::Buffer posStaging = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.positions),
+		positionBytes,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 		VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 	);
 	lut::Buffer normStaging = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.normals),
+		normalBytes,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 		VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 	);
 	lut::Buffer colStaging = lut::create_buffer(
 		aAllocator,
-		sizeof(aMeshData.texcoords),
+		texcoordBytes,
 		VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 		VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 	);
@@ -631,7 +635,7 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 	}
 
 	VkBufferCopy icopy{};
-	icopy.size = sizeof(aMeshData.indices);
+	icopy.size = indexBytes;
 
 	vkCmdCopyBuffer(uploadCmd, IndexStaging.buffer, vertexIndexGPU.buffer, 1, &icopy);
 		
@@ -639,11 +643,11 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 		VK_PIPELINE_STAGE_2_COPY_BIT,
 		VK_ACCESS_2_TRANSFER_WRITE_BIT,
 		VK_PIPELINE_STAGE_2_VERTEX_INPUT_BIT,
-		VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT
+		VK_ACCESS_2_INDEX_READ_BIT
 		);
 
 	VkBufferCopy pcopy{};
-	pcopy.size = sizeof(aMeshData.positions);
+	pcopy.size = positionBytes;
 
 	vkCmdCopyBuffer(uploadCmd, posStaging.buffer, vertexPosGPU.buffer, 1, &pcopy);
 		
@@ -655,7 +659,7 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 		);
 	
 	VkBufferCopy ncopy{};
-	ncopy.size = sizeof(aMeshData.normals);
+	ncopy.size = normalBytes;
 
 	vkCmdCopyBuffer(uploadCmd, normStaging.buffer, vertexNormGPU.buffer, 1, &ncopy);
 		
@@ -667,7 +671,7 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 		);
 
 	VkBufferCopy ccopy{};
-	ccopy.size = sizeof(aMeshData.texcoords);
+	ccopy.size = texcoordBytes;
 		
 	vkCmdCopyBuffer(uploadCmd, colStaging.buffer, vertexColGPU.buffer, 1, &ccopy);
 		
@@ -718,10 +722,11 @@ TempleMesh create_temple_mesh( labut2::VulkanContext const& aContext, labut2::Al
 	}
 
 	return TempleMesh{
+		aMeshData.materialId,
 		std::move(vertexIndexGPU),
 		std::move(vertexPosGPU),
 		std::move(vertexNormGPU),
 		std::move(vertexColGPU),
-		sizeof(aMeshData.indices) / sizeof(float) / 3
+		static_cast<std::uint32_t>(aMeshData.indices.size())
 	};
 }

@@ -6,6 +6,8 @@
 #include <vector>
 #include <stdexcept>
 #include <string>
+#include <filesystem>
+#include <iostream>
 
 #include <cassert>
 #include <cstddef>
@@ -86,6 +88,9 @@ namespace
 
 		void update_user_state( UserState&, float aElapsedTime );
 
+		enum class DebugView : std::uint32_t { Off = 0, MipLevels, FragDepth, DerivDepth };
+			DebugView gDebugView = DebugView::Off;
+
 
 	// Helpers:
 
@@ -131,9 +136,11 @@ int main() try
 	lut::DescriptorSetLayout modelLayout = create_model_descriptor_layout( window );
 
 
-	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, objectLayout.handle );
+	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
+	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, objectLayout.handle);
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
+	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
 	//lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
 
 	// Create depth buffer
@@ -211,9 +218,12 @@ int main() try
 		for (int i = 0; i < templeModel.textures.size(); i++)
 		{
 			lut::Image tex = lut::load_image_texture2d(templeModel.textures[i].path.c_str(), window, loadCmdPool.handle, allocator );
-			templeTextures.push_back(tex);
+
+			assert(tex.image != VK_NULL_HANDLE);
+			
+			templeTextures.push_back(std::move(tex));
 			// NOTE: may need to use different formats for each texture
-			templeTexViews.push_back(lut::create_image_view_texture2d(window, tex.image, VK_FORMAT_R8G8B8A8_SRGB));
+			templeTexViews.push_back(lut::create_image_view_texture2d(window, templeTextures.back().image, VK_FORMAT_R8G8B8A8_SRGB));
 		}
 	}
 
@@ -225,7 +235,7 @@ int main() try
 	lut::Sampler defaultSampler = lut::create_default_sampler( window );
 
 	// Create descriptor set for texture
-	VkDescriptorSet floorDescriptors = lut::alloc_desc_set( window, dpool.handle, objectLayout.handle );
+	/*VkDescriptorSet floorDescriptors = lut::alloc_desc_set( window, dpool.handle, objectLayout.handle );
 	{
 		VkWriteDescriptorSet desc[1]{};
 		
@@ -244,7 +254,7 @@ int main() try
 		
 		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
 		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
-	}
+	}*/
 
 	// Create vector of descriptor sets for each material in model
 	std::vector<VkDescriptorSet> templeMatDescriptorSets;
@@ -253,7 +263,7 @@ int main() try
 	{
 		VkDescriptorSet MatDescriptor = lut::alloc_desc_set( window, dpool.handle, modelLayout.handle );
 		{
-			VkWriteDescriptorSet desc[1]{};
+			VkWriteDescriptorSet desc[3]{};
 			
 			VkDescriptorImageInfo textureInfo[3] {};
 			textureInfo[0].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -268,15 +278,17 @@ int main() try
 			textureInfo[2].imageView = templeTexViews[templeModel.materials[i].metalnessTextureId].handle;
 			textureInfo[2].sampler = defaultSampler.handle;
 
-			desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-			desc[0].dstSet = MatDescriptor;
-			desc[0].dstBinding = 0;
-			desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-			desc[0].descriptorCount = 3;
-			desc[0].pImageInfo = textureInfo; // Note: removed &
+			for (std::uint32_t binding = 0; binding < 3; ++binding)
+			{
+				desc[binding].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+				desc[binding].dstSet = MatDescriptor;
+				desc[binding].dstBinding = binding;
+				desc[binding].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+				desc[binding].descriptorCount = 1;
+				desc[binding].pImageInfo = &textureInfo[binding];
+			}
 			
-			constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
-			vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
+			vkUpdateDescriptorSets( window.device, 3, desc, 0, nullptr );
 		}
 		templeMatDescriptorSets.push_back(MatDescriptor);
 	}
@@ -303,6 +315,7 @@ int main() try
 				renderFinished.emplace_back(lut::create_semaphore(window.device));
 			
 			pipe = create_pipeline(window, pipeLayout.handle);
+			debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
 			//alphaPipe = create_alpha_pipeline ( window, pipeLayout.handle ); 
 			
 
@@ -376,6 +389,13 @@ int main() try
 		auto const dt = std::chrono::duration_cast<Secondsf_>(now-previousClock).count();
 		previousClock = now;
 
+		uint32_t mode = uint32_t(gDebugView);
+		std::cout << "mode:" << mode << std::endl;
+		
+			// Select correct pipeline and layout depending on if debug views are enabled
+		lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
+		lut::Pipeline const& currentPipe = (gDebugView != DebugView::Off) ? debugPipe : pipe;
+		
 		update_user_state( state, dt );
 
 		// prepare data for this frame
@@ -395,27 +415,43 @@ int main() try
 			  window.swapchainExtent};
 
 		SceneContext context = SceneContext {
-			pipeLayout.handle,
+			currentPipeLayout.handle,
 			sceneUBO.buffer,
 			sceneDescriptors,
 			sceneUniforms
 		};
+		if (gDebugView != DebugView::Off)
+			context.pipelineLayout = debugPipeLayout.handle;
 
 		std::vector<RenderItem> opaques;
 		std::vector<RenderItem> transparents;
 
-		opaques.push_back( RenderItem {
-			pipe.handle,
-			planeMesh.positions.buffer,
-			planeMesh.colors.buffer,
-			planeMesh.vertexCount,
-			floorDescriptors
-		});
+		// opaques.push_back( RenderItem {
+		// 	pipe.handle,
+		// 	planeMesh.positions.buffer,
+		// 	planeMesh.colors.buffer,
+		// 	planeMesh.vertexCount,
+		// 	floorDescriptors
+		// });
 
+
+		for (int i = 0; i < templeMeshes.size(); i++)
+		{
+			opaques.push_back( RenderItem {
+				currentPipe.handle,
+				templeMeshes[i].indices.buffer,
+				templeMeshes[i].positions.buffer,
+				templeMeshes[i].normals.buffer,
+				templeMeshes[i].texCoords.buffer,
+				templeMeshes[i].vertexCount,
+				templeMatDescriptorSets[templeMeshes[i].materialId]
+		});
+		}
+		std::fprintf(stderr, "meshes=%zu matSets=%zu\n", opaques.size(), templeMatDescriptorSets.size());
 		//record and submit commands
 		assert( std::size_t(imageIndex) < window.swapImages.size() );
 		
-		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents);
+		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents, mode);
 		
 		assert(std::size_t(imageIndex) < renderFinished.size());
 
@@ -455,6 +491,24 @@ namespace
 		{
 			glfwSetWindowShouldClose( aWindow, GLFW_TRUE );
 		}
+
+		if( GLFW_KEY_1 == aKey && GLFW_PRESS == aAction )
+		{
+			gDebugView = DebugView::Off;
+		}
+		if( GLFW_KEY_2 == aKey && GLFW_PRESS == aAction )
+		{
+			gDebugView = DebugView::MipLevels;
+		}
+		if( GLFW_KEY_3 == aKey && GLFW_PRESS == aAction )
+		{
+			gDebugView = DebugView::FragDepth;
+		}
+		if( GLFW_KEY_4 == aKey && GLFW_PRESS == aAction )
+		{
+			gDebugView = DebugView::DerivDepth;
+		}
+
 
 
 		auto state = static_cast<UserState*>(glfwGetWindowUserPointer( aWindow ));
