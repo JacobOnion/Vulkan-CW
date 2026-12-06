@@ -293,7 +293,9 @@ int main() try
 		templeMatDescriptorSets.push_back(MatDescriptor);
 	}
 
-	
+
+	//VkDeviceSize alignment = window.device.min
+	//VkDeviceSize lightingOffset = (sizeof())
 	
 		// Application main loop
 	bool recreateSwapchain = false;
@@ -402,6 +404,16 @@ int main() try
 		SceneUniform sceneUniforms{};
 		update_scene_uniforms( sceneUniforms, state, window.swapchainExtent.width, window.swapchainExtent.height);
 
+		sceneUniforms.lightPos = cfg::lightPos;
+		sceneUniforms.lightCol = cfg::lightCol;
+		sceneUniforms.ambientBrightness = cfg::ambientBrightness;
+
+
+		static_assert(offsetof(SceneUniform, camPos) == 192);
+		static_assert(offsetof(SceneUniform, lightPos) == 204);
+		static_assert(offsetof(SceneUniform, lightCol) == 216);
+
+
 		ImageAndView colorTarget;
 		colorTarget.image = window.swapImages[imageIndex];
 		colorTarget.view = window.swapViews[imageIndex];
@@ -420,6 +432,8 @@ int main() try
 			sceneDescriptors,
 			sceneUniforms
 		};
+
+
 		if (gDebugView != DebugView::Off)
 			context.pipelineLayout = debugPipeLayout.handle;
 
@@ -644,6 +658,8 @@ namespace
 		aSceneUniforms.camera = glm::inverse(aUserState.camera2world);
 		
 		aSceneUniforms.projCam = aSceneUniforms.projection * aSceneUniforms.camera;
+
+		aSceneUniforms.camPos = glm::vec3(aUserState.camera2world[3]);
 	}
 }
 

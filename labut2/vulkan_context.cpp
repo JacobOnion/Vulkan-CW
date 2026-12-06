@@ -196,8 +196,13 @@ namespace
 		VkPhysicalDeviceFeatures deviceFeatures{};
 		// No extra Vulkan 1.0 features for now.
 
+		VkPhysicalDeviceVulkan12Features vk12{};
+		vk12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+		vk12.scalarBlockLayout = VK_TRUE;
+
 		VkPhysicalDeviceVulkan13Features vk13{};
 		vk13.sType  = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+		vk13.pNext = &vk12;
 		vk13.synchronization2  = VK_TRUE;
 		vk13.dynamicRendering  = VK_TRUE;
 

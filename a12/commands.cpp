@@ -26,10 +26,11 @@ void record_commands(
 		if (aDebugView != 0)
 			vkCmdPushConstants(aCmdBuff, aContext.pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aDebugView), &aDebugView);
 
+		static_assert(sizeof(SceneUniform) == sizeof(aContext.uniform));
 
 		// Upload scene uniforms
 		lut::buffer_barrier( aCmdBuff, aContext.sceneUBO,
-			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
+			VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, // changed
 			VK_ACCESS_2_UNIFORM_READ_BIT,
 			VK_PIPELINE_STAGE_2_CLEAR_BIT,// vkCmdUpdateBuffer() is a ”clear command”
 			VK_ACCESS_2_TRANSFER_WRITE_BIT
@@ -37,10 +38,11 @@ void record_commands(
 		
 		vkCmdUpdateBuffer( aCmdBuff, aContext.sceneUBO, 0, sizeof(aContext.uniform), & aContext.uniform );
 
+		
 		lut::buffer_barrier( aCmdBuff, aContext.sceneUBO,
 			VK_PIPELINE_STAGE_2_CLEAR_BIT,
 			VK_ACCESS_2_TRANSFER_WRITE_BIT,
-			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
+			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, // changed
 			VK_ACCESS_2_UNIFORM_READ_BIT
 		);
 

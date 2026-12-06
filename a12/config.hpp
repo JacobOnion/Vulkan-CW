@@ -32,6 +32,11 @@ namespace cfg
     constexpr char const* kTempleTex = ASSETDIR_ "M_Arch_Inst_0_BaseColor.png";  // Obviously temp, change later
 #		undef ASSETDIR_
 
+	constexpr glm::vec3 const lightPos = glm::vec3(-0.2972f, 7.3100f, -11.9532f);
+	constexpr glm::vec3 const lightCol = glm::vec3(1.f, 1.f, 1.f);
+	constexpr float const ambientBrightness = 0.02f;
+
+
     inline constexpr float kCameraNear = 0.1f;
     constexpr float kCameraFar   = 100.f;
 
@@ -44,8 +49,8 @@ namespace cfg
 		//
 		// General rule: for debugging, you want to be able to move around quickly in the scene (but slow down if
 		// necessary). The exact settings here depend on the scene scale and similar settings.
-		constexpr float kCameraBaseSpeed = 1.7f; // units/second
-		constexpr float kCameraFastMult = 5.f; // speed multiplier
+		constexpr float kCameraBaseSpeed = 10.f; // units/second
+		constexpr float kCameraFastMult = 3.5f; // speed multiplier
 		constexpr float kCameraSlowMult = 0.05f; // speed multiplier
 		
 		constexpr float kCameraMouseSensitivity = 0.005f; // radians per pixel

@@ -1,0 +1,116 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="common">
+      <UniqueIdentifier>{AEFEE3F6-9AA0-0ECD-835B-22216F9C951D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="decompress">
+      <UniqueIdentifier>{5A154A83-46CD-8BD0-AFD4-642C9BAB26C1}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="zstd\src\common\allocations.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\bits.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\bitstream.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\bmi2.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\compiler.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\cpu.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\debug.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\error_private.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\fse.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\huf.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\mem.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\pool.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\portability_macros.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\threading.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\xxhash.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\zstd_deps.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\zstd_internal.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\common\zstd_trace.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\decompress\zstd_ddict.h">
+      <Filter>decompress</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\decompress\zstd_decompress_block.h">
+      <Filter>decompress</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\decompress\zstd_decompress_internal.h">
+      <Filter>decompress</Filter>
+    </ClInclude>
+    <ClInclude Include="zstd\src\zstd.h" />
+    <ClInclude Include="zstd\src\zstd_errors.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="zstd\src\common\debug.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\entropy_common.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\error_private.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\fse_decompress.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\pool.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\threading.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\xxhash.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\common\zstd_common.c">
+      <Filter>common</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\decompress\huf_decompress.c">
+      <Filter>decompress</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\decompress\zstd_ddict.c">
+      <Filter>decompress</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\decompress\zstd_decompress.c">
+      <Filter>decompress</Filter>
+    </ClCompile>
+    <ClCompile Include="zstd\src\decompress\zstd_decompress_block.c">
+      <Filter>decompress</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

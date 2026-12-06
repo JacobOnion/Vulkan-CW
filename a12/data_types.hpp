@@ -23,12 +23,16 @@ struct ImageAndView
 };
 
 
-// Holds data for projecting camera into world space
+// Scene data
 struct SceneUniform
 {
     glm::mat4 camera;
     glm::mat4 projection;
     glm::mat4 projCam;
+    glm::vec3 camPos;
+    glm::vec3 lightPos;
+    glm::vec3 lightCol;
+    float ambientBrightness;
 };
 
 

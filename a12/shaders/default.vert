@@ -11,13 +11,16 @@ layout( scalar, set = 0, binding = 0 ) uniform UScene
     mat4 camera;
     mat4 projection;
     mat4 projCam;
+    vec3 camPos;
 } uScene;
 
-layout( location = 0 ) out vec2 v2fTexCoord;
-layout( location = 1 ) out vec3 v2fNormal;
+layout (location = 0) out vec3 v2fWorldPos;
+layout( location = 1 ) out vec2 v2fTexCoord;
+layout( location = 2 ) out vec3 v2fNormal;
 
 void main()
 {
+    v2fWorldPos = iPosition;
     v2fTexCoord = iTexCoord;
     v2fNormal = iNormal;
 

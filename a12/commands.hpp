@@ -1,5 +1,6 @@
 #include "data_types.hpp"
 #include <vector>
+#include <cstddef>
 
 void record_commands(
     VkCommandBuffer aCmdBuff,
