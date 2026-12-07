@@ -80,6 +80,7 @@ GENERATED += $(OBJDIR)/depth_buffer.o
 GENERATED += $(OBJDIR)/descriptors.o
 GENERATED += $(OBJDIR)/main.o
 GENERATED += $(OBJDIR)/pipeline.o
+GENERATED += $(OBJDIR)/render_texture.o
 GENERATED += $(OBJDIR)/vertex_data.o
 OBJECTS += $(OBJDIR)/baked_model.o
 OBJECTS += $(OBJDIR)/commands.o
@@ -87,6 +88,7 @@ OBJECTS += $(OBJDIR)/depth_buffer.o
 OBJECTS += $(OBJDIR)/descriptors.o
 OBJECTS += $(OBJDIR)/main.o
 OBJECTS += $(OBJDIR)/pipeline.o
+OBJECTS += $(OBJDIR)/render_texture.o
 OBJECTS += $(OBJDIR)/vertex_data.o
 
 # Rules
@@ -167,6 +169,9 @@ $(OBJDIR)/main.o: main.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/pipeline.o: pipeline.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/render_texture.o: render_texture.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/vertex_data.o: vertex_data.cpp

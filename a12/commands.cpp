@@ -47,8 +47,8 @@ void record_commands(
 		);
 
 		// Barrier: Ensure the color attachment image is in the right layout
-		lut::image_barrier( aCmdBuff, aTargets.color.image,
-		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		lut::image_barrier( aCmdBuff, aTargets.preRenderColor.image,
+		VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
 		VK_ACCESS_2_NONE,
 		VK_IMAGE_LAYOUT_UNDEFINED,
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -73,10 +73,10 @@ void record_commands(
 		);
 
 
-		// Begin rendering
+		// Begin rendering		
 		VkRenderingAttachmentInfo colorAttach[1]{};
 		colorAttach[0].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-		colorAttach[0].imageView = aTargets.color.view;
+		colorAttach[0].imageView = aTargets.preRenderColor.view;
 		colorAttach[0].imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
 		colorAttach[0].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 		colorAttach[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -156,25 +156,69 @@ void record_commands(
 		// End rendering
 		vkCmdEndRendering( aCmdBuff );
 
+		lut::image_barrier( aCmdBuff, aTargets.preRenderColor.image,
+		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+		VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+		VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+		VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+		);
 
-		// Barrier: synchronize with the copy after and transition image to TRANSFER SRC OPTIMAL
+		lut::image_barrier( aCmdBuff, aTargets.color.image,
+		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+		VK_ACCESS_2_NONE,
+		VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+		);
+
+
+		// Begin second pass
+		VkRenderingAttachmentInfo sceneColor[1]{};
+		sceneColor[0].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+		sceneColor[0].imageView = aTargets.color.view;
+		sceneColor[0].imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
+		sceneColor[0].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+		sceneColor[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+		sceneColor[0].clearValue.color.float32[0] = 0.1f;
+		sceneColor[0].clearValue.color.float32[1] = 0.1f;
+		sceneColor[0].clearValue.color.float32[2] = 0.1f;
+		sceneColor[0].clearValue.color.float32[3] = 1.f;
+
+		VkRenderingInfo postProcessingRenderInfo{};
+		postProcessingRenderInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+		postProcessingRenderInfo.layerCount = 1;
+		postProcessingRenderInfo.renderArea.offset = VkOffset2D{ 0, 0 };
+		postProcessingRenderInfo.renderArea.extent = VkExtent2D{ aTargets.extent.width, aTargets.extent.height };
+		postProcessingRenderInfo.colorAttachmentCount = 1;
+		postProcessingRenderInfo.pColorAttachments = sceneColor;
+		postProcessingRenderInfo.pDepthAttachment = nullptr;
+
+		vkCmdBeginRendering( aCmdBuff, &postProcessingRenderInfo );
+
+		vkCmdBindPipeline( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.fullscreenPipe );
+		vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS,
+			aContext.fullscreenPipelineLayout, 0, 1,
+			&aContext.fullscreenDescriptors, 0, nullptr );
+
+		vkCmdDraw( aCmdBuff, 3, 1, 0, 0 );
+	
+		// End rendering
+		vkCmdEndRendering( aCmdBuff );
+
+		// wait for final image to be in a format we can present to the screen
 		lut::image_barrier( aCmdBuff, aTargets.color.image,
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
 		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
 		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
 		VK_ACCESS_2_NONE,
-		VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL
+		VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
 		);
-	
-		// Copy image to our download buffer
-		// VkImageSubresourceLayers layers{};
-		// layers.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-		// layers.mipLevel = 0;
-		// layers.baseArrayLayer = 0;
-		// layers.layerCount = 1;
-	
-	
+
+
 		// End command recording
 		if ( auto const res = vkEndCommandBuffer( aCmdBuff ); VK_SUCCESS != res )
 		{

@@ -16,6 +16,8 @@ namespace cfg
     inline constexpr char const* kFragShaderPath = SHADERDIR_ "default.frag.spv";
 	inline constexpr char const* kFAlphaFragShaderPath = SHADERDIR_ "default_alpha.frag.spv";
 	inline constexpr char const* kDebugFragShaderPath = SHADERDIR_ "debug.frag.spv";
+	inline constexpr char const* kFullscreenVertShaderPath = SHADERDIR_ "fullscreen.vert.spv";
+	inline constexpr char const* kFullscreenFragShaderPath = SHADERDIR_ "fullscreen.frag.spv";
 #		undef SHADERDIR_
 
 	// Model

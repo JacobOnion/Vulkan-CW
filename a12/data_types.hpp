@@ -41,6 +41,7 @@ struct FrameTargets
 {
     ImageAndView const& color;
     ImageAndView const& depth;
+    ImageAndView const& preRenderColor;
     VkExtent2D const& extent;
 };
 
@@ -51,6 +52,9 @@ struct SceneContext
     VkPipelineLayout pipelineLayout;
     VkBuffer sceneUBO;
     VkDescriptorSet sceneDescriptors;
+    VkDescriptorSet fullscreenDescriptors;
+    VkPipelineLayout fullscreenPipelineLayout;
+    VkPipeline fullscreenPipe;
     SceneUniform const& uniform;
 };
 

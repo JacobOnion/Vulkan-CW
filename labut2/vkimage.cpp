@@ -97,7 +97,7 @@ namespace labut2
 
 namespace labut2
 {
-	Image load_image_texture2d( char const* aPath, VulkanContext const& aContext, VkCommandPool aCmdPool, Allocator const& aAllocator )
+	Image load_image_texture2d( char const* aPath, VulkanContext const& aContext, VkFormat aFormat, VkCommandPool aCmdPool, Allocator const& aAllocator )
 	{
 		// Flip images vertically by default. Vulkan expects the first scanline to be the bottom-most scanline. PNG et al.
 		// instead define the first scanline to be the top-most one.
@@ -138,7 +138,7 @@ namespace labut2
 
 		// Create image
 		Image ret = create_image_texture2d( aAllocator, baseWidth, baseHeight, 
-		VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_USAGE_SAMPLED_BIT | 
+		aFormat, VK_IMAGE_USAGE_SAMPLED_BIT | 
 		VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT );
 
 		// Create command buffer for data upload and begin recording
@@ -344,7 +344,7 @@ namespace labut2
 		imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
 		imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
 		imageInfo.usage = aUsage;
-		imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+		//imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 		imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 		
 		VmaAllocationCreateInfo allocInfo{};
@@ -363,6 +363,42 @@ namespace labut2
 		
 		return Image( aAllocator.allocator, image, allocation );
 	}
+
+
+	Image create_render_texture2d( Allocator const& aAllocator, std::uint32_t aWidth, std::uint32_t aHeight)
+	{		
+		VkImageCreateInfo imageInfo{};
+		imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+		imageInfo.imageType = VK_IMAGE_TYPE_2D;
+		imageInfo.format = VK_FORMAT_R16G16B16A16_SFLOAT; ;
+		imageInfo.extent.width = aWidth;
+		imageInfo.extent.height = aHeight;
+		imageInfo.extent.depth = 1;
+		imageInfo.mipLevels = 1;
+		imageInfo.arrayLayers = 1;
+		imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+		imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+		imageInfo.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+		//imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+		imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+		
+		VmaAllocationCreateInfo allocInfo{};
+		allocInfo.flags = 0;
+		allocInfo.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+		
+		VkImage image = VK_NULL_HANDLE;
+		VmaAllocation allocation = VK_NULL_HANDLE;
+		
+		if( auto const res = vmaCreateImage( aAllocator.allocator, &imageInfo, &allocInfo, &image, &allocation, nullptr ); VK_SUCCESS != res )
+		{
+			throw Error( "Unable to allocate image.\n"
+				"vmaCreateImage() returned {}", to_string(res)
+			);
+		}
+		
+		return Image( aAllocator.allocator, image, allocation );
+	}
+
 
 	std::uint32_t compute_mip_level_count( std::uint32_t aWidth, std::uint32_t aHeight )
 	{

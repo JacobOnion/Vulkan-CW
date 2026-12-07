@@ -48,6 +48,7 @@ namespace lut = labut2;
 #include "descriptors.hpp"
 #include "pipeline.hpp"
 #include "depth_buffer.hpp"
+#include "render_texture.hpp"
 
 #include "vertex_data.hpp"
 /* 
@@ -93,6 +94,8 @@ namespace
 
 		enum class DebugView : std::uint32_t { Off = 0, MipLevels, FragDepth, DerivDepth };
 			DebugView gDebugView = DebugView::Off;
+
+		bool postProcessingEnabled = false;
 
 
 	// Helpers:
@@ -141,11 +144,18 @@ int main() try
 
 	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
 	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, objectLayout.handle);
+	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, objectLayout.handle);
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
 	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
 	lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
+	//lut::Pipeline prePassPipe = create_pre_pass_pipeline(window, pipeLayout.handle);
+	lut::Pipeline postPipe = create_post_processing_pipeline( window, fullscreenPipeLayout.handle);
 
+	// Create intermediate render texture
+	//lut::Image renderTex = lut::create_render_texture2d(allocator, window.swapchainExtent.width, window.swapchainExtent.height);
+	lut::ImageWithView renderTexture = create_render_texture(window, allocator);
+	
 	// Create depth buffer
 	lut::ImageWithView depthBuffer = create_depth_buffer( window, allocator );
 
@@ -182,6 +192,8 @@ int main() try
 	VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE
 	);
 
+	// Create buffer for 
+
 	// Create descriptor pool
 	lut::DescriptorPool dpool = lut::create_descriptor_pool( window );
 
@@ -208,31 +220,24 @@ int main() try
 	}
 	
 	//TODO- load textures into image
-	lut::Image floorTex;
 	std::vector<lut::Image> templeTextures;
 	std::vector<lut::ImageView> templeTexViews;
 	{
 		lut::CommandPool loadCmdPool = lut::create_command_pool( window, 
-			VK_COMMAND_POOL_CREATE_TRANSIENT_BIT );
-		
-		floorTex = lut::load_image_texture2d( cfg::kTempleTex, window, loadCmdPool.handle, allocator );
-	
+			VK_COMMAND_POOL_CREATE_TRANSIENT_BIT );		
 
 		for (int i = 0; i < templeModel.textures.size(); i++)
 		{
-			lut::Image tex = lut::load_image_texture2d(templeModel.textures[i].path.c_str(), window, loadCmdPool.handle, allocator );
+			VkFormat format = templeModel.textures[i].space == ETextureSpace::srgb ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
+			lut::Image tex = lut::load_image_texture2d(templeModel.textures[i].path.c_str(), window, format, loadCmdPool.handle, allocator );
 
 			assert(tex.image != VK_NULL_HANDLE);
 			
 			templeTextures.push_back(std::move(tex));
 			// NOTE: may need to use different formats for each texture
-			templeTexViews.push_back(lut::create_image_view_texture2d(window, templeTextures.back().image, VK_FORMAT_R8G8B8A8_SRGB));
+			templeTexViews.push_back(lut::create_image_view_texture2d(window, templeTextures.back().image, format));
 		}
 	}
-
-	//TODO- create image view for texture image
-	lut::ImageView floorView = lut::create_image_view_texture2d( window, floorTex.image, VK_FORMAT_R8G8B8A8_SRGB );
-
 
 	//TODO- create default texture sampler
 	lut::Sampler defaultSampler = lut::create_default_sampler( window );
@@ -295,6 +300,30 @@ int main() try
 		}
 		templeMatDescriptorSets.push_back(MatDescriptor);
 	}
+	
+	
+	// Descriptor set for fullscreen render pass (reuse objectLayout, it has what we need)
+	VkDescriptorSet fullscreenDescriptors = lut::alloc_desc_set( window, dpool.handle, objectLayout.handle );
+	{
+		VkWriteDescriptorSet desc[1]{};
+
+		VkDescriptorImageInfo fullscreenInfo{};
+		fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		fullscreenInfo.imageView = renderTexture.view;
+		fullscreenInfo.sampler = defaultSampler.handle;
+		
+		desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+		desc[0].dstSet = fullscreenDescriptors;
+		desc[0].dstBinding = 0;
+		desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+		desc[0].descriptorCount = 1;
+		desc[0].pImageInfo = &fullscreenInfo;
+		
+		
+		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
+		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
+	}
+
 
 
 	//VkDeviceSize alignment = window.device.min
@@ -313,6 +342,7 @@ int main() try
 		{
 			vkDeviceWaitIdle(window.device);
 			lut::recreate_swapchain(window);
+			renderTexture = create_render_texture( window, allocator );
 			depthBuffer = create_depth_buffer( window, allocator );
 			renderFinished.clear();
 			
@@ -427,14 +457,22 @@ int main() try
 		depthTarget.image = depthBuffer.image;
 		depthTarget.view = depthBuffer.view;
 
+		ImageAndView preRenderTarget;
+		preRenderTarget.image = renderTexture.image;
+		preRenderTarget.view = renderTexture.view;
+
 		FrameTargets targets = FrameTargets {colorTarget,
 			 depthTarget,
+			 preRenderTarget,
 			  window.swapchainExtent};
 
 		SceneContext context = SceneContext {
 			currentPipeLayout.handle,
 			sceneUBO.buffer,
 			sceneDescriptors,
+			fullscreenDescriptors,
+			fullscreenPipeLayout.handle,
+			postPipe.handle,
 			sceneUniforms
 		};
 
@@ -710,4 +748,4 @@ namespace {
 			}
 	}
 }
-//EOF vim:syntax=cpp:foldmethod=marker:ts=4:noexpandtab: 
+//EOF vim:syntax=cpp:foldmethod=marker:ts=4:noexpandtab:

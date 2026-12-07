@@ -12,3 +12,7 @@ lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayou
 lut::Pipeline create_debug_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
 
 lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const&, VkPipelineLayout);
+
+lut::Pipeline create_post_processing_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
+
+lut::PipelineLayout create_post_processing_pipeline_layout( lut::VulkanContext const& aContext, VkDescriptorSetLayout aFullscreenLayout );

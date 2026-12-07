@@ -403,7 +403,8 @@
  ../labut2/vkobject.hpp ../labut2/to_string.hpp ../labut2/descriptors.hpp \
  ../labut2/vulkan_window.hpp baked_model.hpp data_types.hpp config.hpp \
  commands.hpp descriptors.hpp pipeline.hpp depth_buffer.hpp \
- vertex_data.hpp ../labut2/allocator.hpp ../labut2/vulkan_context.hpp
+ render_texture.hpp vertex_data.hpp ../labut2/allocator.hpp \
+ ../labut2/vulkan_context.hpp
 /usr/include/stdc-predef.h:
 ../third_party/volk/include/volk/volk.h:
 ../third_party/vulkan/include/vulkan/vk_platform.h:
@@ -928,6 +929,7 @@ commands.hpp:
 descriptors.hpp:
 pipeline.hpp:
 depth_buffer.hpp:
+render_texture.hpp:
 vertex_data.hpp:
 ../labut2/allocator.hpp:
 ../labut2/vulkan_context.hpp:
