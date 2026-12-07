@@ -57,7 +57,7 @@ struct SceneContext
 // One item to draw
 struct RenderItem
 {
-    VkPipeline pipe;
+    VkPipeline const& pipe;
     VkBuffer index; //new
     VkBuffer pos;
     VkBuffer norm; // new

@@ -45,7 +45,7 @@ ifeq ($(config),debug_x64)
 TARGETDIR = ../lib
 TARGET = $(TARGETDIR)/libx-glfw-debug-x64-gcc.a
 OBJDIR = ../_build_/debug-x64-gcc/x64/debug/x-glfw
-DEFINES += -D_DEBUG=1 -D_GLFW_X11=1 -D_GLFW_WAYLAND=1
+DEFINES += -D_DEBUG=1 -D_GLFW_X11=1
 INCLUDES += -I../_build_/debug-x64-gcc/x64/debug/wayland-protocol -Iglfw/include
 ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -g -mavx2 -march=native -Wall -pthread
 ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -g -mavx2 -std=c++23 -march=native -Wall -pthread
@@ -55,7 +55,7 @@ else ifeq ($(config),release_x64)
 TARGETDIR = ../lib
 TARGET = $(TARGETDIR)/libx-glfw-release-x64-gcc.a
 OBJDIR = ../_build_/release-x64-gcc/x64/release/x-glfw
-DEFINES += -DNDEBUG=1 -D_GLFW_X11=1 -D_GLFW_WAYLAND=1
+DEFINES += -DNDEBUG=1 -D_GLFW_X11=1
 INCLUDES += -I../_build_/release-x64-gcc/x64/release/wayland-protocol -Iglfw/include
 ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -mavx2 -march=native -Wall -pthread
 ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -mavx2 -std=c++23 -march=native -Wall -pthread
@@ -92,9 +92,6 @@ GENERATED += $(OBJDIR)/posix_thread.o
 GENERATED += $(OBJDIR)/posix_time.o
 GENERATED += $(OBJDIR)/vulkan.o
 GENERATED += $(OBJDIR)/window.o
-GENERATED += $(OBJDIR)/wl_init.o
-GENERATED += $(OBJDIR)/wl_monitor.o
-GENERATED += $(OBJDIR)/wl_window.o
 GENERATED += $(OBJDIR)/x11_init.o
 GENERATED += $(OBJDIR)/x11_monitor.o
 GENERATED += $(OBJDIR)/x11_window.o
@@ -118,9 +115,6 @@ OBJECTS += $(OBJDIR)/posix_thread.o
 OBJECTS += $(OBJDIR)/posix_time.o
 OBJECTS += $(OBJDIR)/vulkan.o
 OBJECTS += $(OBJDIR)/window.o
-OBJECTS += $(OBJDIR)/wl_init.o
-OBJECTS += $(OBJDIR)/wl_monitor.o
-OBJECTS += $(OBJDIR)/wl_window.o
 OBJECTS += $(OBJDIR)/x11_init.o
 OBJECTS += $(OBJDIR)/x11_monitor.o
 OBJECTS += $(OBJDIR)/x11_window.o
@@ -243,15 +237,6 @@ $(OBJDIR)/vulkan.o: glfw/src/vulkan.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/window.o: glfw/src/window.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/wl_init.o: glfw/src/wl_init.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/wl_monitor.o: glfw/src/wl_monitor.c
-	@echo "$(notdir $<)"
-	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/wl_window.o: glfw/src/wl_window.c
 	@echo "$(notdir $<)"
 	$(SILENT) $(CC) $(ALL_CFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/x11_init.o: glfw/src/x11_init.c

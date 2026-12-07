@@ -14,12 +14,8 @@ namespace cfg
     #define SHADERDIR_ "assets/a12/shaders/"
     inline constexpr char const* kVertShaderPath = SHADERDIR_ "default.vert.spv";
     inline constexpr char const* kFragShaderPath = SHADERDIR_ "default.frag.spv";
+	inline constexpr char const* kFAlphaFragShaderPath = SHADERDIR_ "default_alpha.frag.spv";
 	inline constexpr char const* kDebugFragShaderPath = SHADERDIR_ "debug.frag.spv";
-
-
-
-    constexpr char const* kAlphaVertShaderPath = SHADERDIR_ "default.vert.spv";
-	constexpr char const* kAlphaFragShaderPath = SHADERDIR_ "default_alpha.frag.spv"; // DOES NOT EXIST YET
 #		undef SHADERDIR_
 
 	// Model
@@ -34,7 +30,7 @@ namespace cfg
 
 	constexpr glm::vec3 const lightPos = glm::vec3(-0.2972f, 7.3100f, -11.9532f);
 	constexpr glm::vec3 const lightCol = glm::vec3(1.f, 1.f, 1.f);
-	constexpr float const ambientBrightness = 0.02f;
+	constexpr float const ambientBrightness = 0.1f;
 
 
     inline constexpr float kCameraNear = 0.1f;

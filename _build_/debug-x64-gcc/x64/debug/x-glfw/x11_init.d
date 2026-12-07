@@ -13,25 +13,7 @@
  /usr/include/bits/stdint-intn.h /usr/include/bits/stdint-uintn.h \
  /usr/include/bits/stdint-least.h \
  /usr/lib/gcc/x86_64-redhat-linux/14/include/stdbool.h \
- glfw/src/platform.h glfw/src/null_platform.h glfw/src/wl_platform.h \
- /usr/include/wayland-client-core.h /usr/include/wayland-util.h \
- /usr/include/math.h /usr/include/bits/math-vector.h \
- /usr/include/bits/libm-simd-decl-stubs.h /usr/include/bits/floatn.h \
- /usr/include/bits/floatn-common.h /usr/include/bits/flt-eval-method.h \
- /usr/include/bits/fp-logb.h /usr/include/bits/fp-fast.h \
- /usr/include/bits/mathcalls-helper-functions.h \
- /usr/include/bits/mathcalls.h /usr/include/inttypes.h \
- /usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h \
- /usr/include/wayland-version.h /usr/include/xkbcommon/xkbcommon.h \
- /usr/include/stdio.h /usr/include/bits/types/__fpos_t.h \
- /usr/include/bits/types/__mbstate_t.h \
- /usr/include/bits/types/__fpos64_t.h /usr/include/bits/types/__FILE.h \
- /usr/include/bits/types/FILE.h /usr/include/bits/types/struct_FILE.h \
- /usr/include/bits/types/cookie_io_functions_t.h \
- /usr/include/bits/stdio_lim.h /usr/include/xkbcommon/xkbcommon-names.h \
- /usr/include/xkbcommon/xkbcommon-keysyms.h \
- /usr/include/xkbcommon/xkbcommon-compat.h \
- /usr/include/xkbcommon/xkbcommon-compose.h glfw/src/x11_platform.h \
+ glfw/src/platform.h glfw/src/null_platform.h glfw/src/x11_platform.h \
  /usr/include/unistd.h /usr/include/bits/posix_opt.h \
  /usr/include/bits/environments.h /usr/include/bits/confname.h \
  /usr/include/bits/getopt_posix.h /usr/include/bits/getopt_core.h \
@@ -63,7 +45,15 @@
  /usr/include/X11/Xosdefs.h /usr/include/X11/keysym.h \
  /usr/include/X11/keysymdef.h /usr/include/X11/Xatom.h \
  /usr/include/X11/Xresource.h /usr/include/X11/Xcursor/Xcursor.h \
- /usr/include/X11/extensions/Xrandr.h /usr/include/X11/extensions/randr.h \
+ /usr/include/stdio.h \
+ /usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h \
+ /usr/include/bits/types/__fpos_t.h /usr/include/bits/types/__mbstate_t.h \
+ /usr/include/bits/types/__fpos64_t.h /usr/include/bits/types/__FILE.h \
+ /usr/include/bits/types/FILE.h /usr/include/bits/types/struct_FILE.h \
+ /usr/include/bits/types/cookie_io_functions_t.h \
+ /usr/include/bits/stdio_lim.h /usr/include/bits/floatn.h \
+ /usr/include/bits/floatn-common.h /usr/include/X11/extensions/Xrandr.h \
+ /usr/include/X11/extensions/randr.h \
  /usr/include/X11/extensions/Xrender.h /usr/include/X11/Xutil.h \
  /usr/include/X11/extensions/render.h /usr/include/X11/Xdefs.h \
  /usr/include/X11/XKBlib.h /usr/include/X11/extensions/XKBstr.h \
@@ -139,36 +129,6 @@ glfw/src/../include/GLFW/glfw3.h:
 /usr/lib/gcc/x86_64-redhat-linux/14/include/stdbool.h:
 glfw/src/platform.h:
 glfw/src/null_platform.h:
-glfw/src/wl_platform.h:
-/usr/include/wayland-client-core.h:
-/usr/include/wayland-util.h:
-/usr/include/math.h:
-/usr/include/bits/math-vector.h:
-/usr/include/bits/libm-simd-decl-stubs.h:
-/usr/include/bits/floatn.h:
-/usr/include/bits/floatn-common.h:
-/usr/include/bits/flt-eval-method.h:
-/usr/include/bits/fp-logb.h:
-/usr/include/bits/fp-fast.h:
-/usr/include/bits/mathcalls-helper-functions.h:
-/usr/include/bits/mathcalls.h:
-/usr/include/inttypes.h:
-/usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h:
-/usr/include/wayland-version.h:
-/usr/include/xkbcommon/xkbcommon.h:
-/usr/include/stdio.h:
-/usr/include/bits/types/__fpos_t.h:
-/usr/include/bits/types/__mbstate_t.h:
-/usr/include/bits/types/__fpos64_t.h:
-/usr/include/bits/types/__FILE.h:
-/usr/include/bits/types/FILE.h:
-/usr/include/bits/types/struct_FILE.h:
-/usr/include/bits/types/cookie_io_functions_t.h:
-/usr/include/bits/stdio_lim.h:
-/usr/include/xkbcommon/xkbcommon-names.h:
-/usr/include/xkbcommon/xkbcommon-keysyms.h:
-/usr/include/xkbcommon/xkbcommon-compat.h:
-/usr/include/xkbcommon/xkbcommon-compose.h:
 glfw/src/x11_platform.h:
 /usr/include/unistd.h:
 /usr/include/bits/posix_opt.h:
@@ -229,6 +189,18 @@ glfw/src/x11_platform.h:
 /usr/include/X11/Xatom.h:
 /usr/include/X11/Xresource.h:
 /usr/include/X11/Xcursor/Xcursor.h:
+/usr/include/stdio.h:
+/usr/lib/gcc/x86_64-redhat-linux/14/include/stdarg.h:
+/usr/include/bits/types/__fpos_t.h:
+/usr/include/bits/types/__mbstate_t.h:
+/usr/include/bits/types/__fpos64_t.h:
+/usr/include/bits/types/__FILE.h:
+/usr/include/bits/types/FILE.h:
+/usr/include/bits/types/struct_FILE.h:
+/usr/include/bits/types/cookie_io_functions_t.h:
+/usr/include/bits/stdio_lim.h:
+/usr/include/bits/floatn.h:
+/usr/include/bits/floatn-common.h:
 /usr/include/X11/extensions/Xrandr.h:
 /usr/include/X11/extensions/randr.h:
 /usr/include/X11/extensions/Xrender.h:

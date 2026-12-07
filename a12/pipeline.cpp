@@ -434,8 +434,8 @@ lut::Pipeline create_debug_pipeline( lut::VulkanWindow const& aWindow,
 
 lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout )
 {
-    auto const vertSpirV = lut::load_file_u32( cfg::kAlphaVertShaderPath );
-    auto const fragSpirV = lut::load_file_u32( cfg::kAlphaFragShaderPath );
+    auto const vertSpirV = lut::load_file_u32( cfg::kVertShaderPath );
+    auto const fragSpirV = lut::load_file_u32( cfg::kFAlphaFragShaderPath );
 
     VkShaderModuleCreateInfo code[2]{};
     code[0].sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -488,7 +488,7 @@ lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelin
     vertexInputs[2].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 
 
-    VkVertexInputAttributeDescription vertexAttributes[2]{};
+    VkVertexInputAttributeDescription vertexAttributes[3]{};
     vertexAttributes[0].binding = 0; // must match binding above
     vertexAttributes[0].location = 0; // must match shader
     vertexAttributes[0].format = VK_FORMAT_R32G32B32_SFLOAT;
@@ -544,7 +544,7 @@ lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelin
     rasterInfo.depthClampEnable = VK_FALSE;
     rasterInfo.rasterizerDiscardEnable = VK_FALSE;
     rasterInfo.polygonMode = VK_POLYGON_MODE_FILL;
-    rasterInfo.cullMode = VK_CULL_MODE_BACK_BIT;
+    rasterInfo.cullMode = VK_CULL_MODE_NONE; // changed
     rasterInfo.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
     rasterInfo.depthBiasEnable = VK_FALSE;
     rasterInfo.lineWidth = 1.f; // required
@@ -557,7 +557,7 @@ lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelin
     // We define one blend state per color attachment - this example uses a single color attachment, so we only
     // need one. Right now, we don’t do any blending, so we can ignore most of the members.
     VkPipelineColorBlendAttachmentState blendStates[1]{};
-    blendStates[0].blendEnable = VK_TRUE;
+    blendStates[0].blendEnable = VK_FALSE;
     blendStates[0].colorBlendOp = VK_BLEND_OP_ADD;
     blendStates[0].srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
     blendStates[0].dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;

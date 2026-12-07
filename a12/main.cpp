@@ -50,7 +50,10 @@ namespace lut = labut2;
 #include "depth_buffer.hpp"
 
 #include "vertex_data.hpp"
-
+/* 
+TO DO:
+roughness and metalness need to be in srgb?
+*/
 
 
 namespace
@@ -141,7 +144,7 @@ int main() try
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
 	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
-	//lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
+	lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
 
 	// Create depth buffer
 	lut::ImageWithView depthBuffer = create_depth_buffer( window, allocator );
@@ -318,7 +321,7 @@ int main() try
 			
 			pipe = create_pipeline(window, pipeLayout.handle);
 			debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
-			//alphaPipe = create_alpha_pipeline ( window, pipeLayout.handle ); 
+			alphaPipe = create_alpha_pipeline ( window, pipeLayout.handle ); 
 			
 
 			recreateSwapchain = false;
@@ -397,7 +400,9 @@ int main() try
 			// Select correct pipeline and layout depending on if debug views are enabled
 		lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
 		lut::Pipeline const& currentPipe = (gDebugView != DebugView::Off) ? debugPipe : pipe;
-		
+		lut::Pipeline const& currentAlphaPipe = (gDebugView != DebugView::Off) ? debugPipe : alphaPipe;
+
+
 		update_user_state( state, dt );
 
 		// prepare data for this frame
@@ -440,26 +445,35 @@ int main() try
 		std::vector<RenderItem> opaques;
 		std::vector<RenderItem> transparents;
 
-		// opaques.push_back( RenderItem {
-		// 	pipe.handle,
-		// 	planeMesh.positions.buffer,
-		// 	planeMesh.colors.buffer,
-		// 	planeMesh.vertexCount,
-		// 	floorDescriptors
-		// });
-
 
 		for (int i = 0; i < templeMeshes.size(); i++)
 		{
-			opaques.push_back( RenderItem {
-				currentPipe.handle,
-				templeMeshes[i].indices.buffer,
-				templeMeshes[i].positions.buffer,
-				templeMeshes[i].normals.buffer,
-				templeMeshes[i].texCoords.buffer,
-				templeMeshes[i].vertexCount,
-				templeMatDescriptorSets[templeMeshes[i].materialId]
-		});
+			if ( templeModel.materials[templeMeshes[i].materialId].alphaMaskTextureId != 0xffffffff)
+			{
+				std::cout << "transparent\n";
+				transparents.push_back( RenderItem {
+					currentAlphaPipe.handle,
+					templeMeshes[i].indices.buffer,
+					templeMeshes[i].positions.buffer,
+					templeMeshes[i].normals.buffer,
+					templeMeshes[i].texCoords.buffer,
+					templeMeshes[i].vertexCount,
+					templeMatDescriptorSets[templeMeshes[i].materialId]
+				} );
+			}
+			else
+			{
+				std::cout << "opaque\n";
+				opaques.push_back( RenderItem {
+					currentPipe.handle,
+					templeMeshes[i].indices.buffer,
+					templeMeshes[i].positions.buffer,
+					templeMeshes[i].normals.buffer,
+					templeMeshes[i].texCoords.buffer,
+					templeMeshes[i].vertexCount,
+					templeMatDescriptorSets[templeMeshes[i].materialId]
+				});
+			}
 		}
 		std::fprintf(stderr, "meshes=%zu matSets=%zu\n", opaques.size(), templeMatDescriptorSets.size());
 		//record and submit commands

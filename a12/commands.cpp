@@ -131,16 +131,24 @@ void record_commands(
         {
             vkCmdBindPipeline( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, item.pipe);
 
+			vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.pipelineLayout, 
+                0, 1, &aContext.sceneDescriptors, 0, nullptr );
+
+
             vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.pipelineLayout, 
                 1, 1, &item.itemDescriptors, 0, nullptr );
 
-            VkBuffer spriteBuffers[2] = { item.pos, item.tex };
-            VkDeviceSize spriteOffsets[2]{};
+            VkBuffer buffers[3] = { item.pos, item.norm, item.tex };
+            VkDeviceSize offsets[3]{};
 
-            vkCmdBindVertexBuffers( aCmdBuff, 0, 2, spriteBuffers, spriteOffsets );
+            vkCmdBindVertexBuffers( aCmdBuff, 0, 3, buffers, offsets );
 
-			vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0 );
-        }
+			vkCmdBindIndexBuffer( aCmdBuff, item.index, 0, VK_INDEX_TYPE_UINT32);
+
+            //vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0);
+			vkCmdDrawIndexed(aCmdBuff, item.vertCount, 1, 0, 0, 0);        
+		}
+			
 	
 		// Draw a triangle = three vertices
 		//vkCmdDraw( aCmdBuff, 3, 1, 0, 0 );

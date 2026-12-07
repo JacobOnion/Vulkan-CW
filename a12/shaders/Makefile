@@ -33,6 +33,7 @@ CUSTOM :=
 CUSTOM += ../../assets/a12/shaders/debug.frag.spv
 CUSTOM += ../../assets/a12/shaders/default.frag.spv
 CUSTOM += ../../assets/a12/shaders/default.vert.spv
+CUSTOM += ../../assets/a12/shaders/default_alpha.frag.spv
 CUSTOM += ../../assets/a12/shaders/fullscreen.vert.spv
 CUSTOM += ../../assets/a12/shaders/shadowmap.frag.spv
 CUSTOM += ../../assets/a12/shaders/shadowmap.vert.spv
@@ -75,6 +76,10 @@ clean:
 	@echo "GLSLC: [VERT] 'default.vert'"
 	$(SILENT) mkdir -p "../../assets/a12/shaders"
 	$(SILENT) "../../third_party/glslc/glslc-linux-x86_64" -O --target-env=vulkan1.4 --target-spv=spv1.5  -o "../../assets/a12/shaders/default.vert.spv" "default.vert"
+../../assets/a12/shaders/default_alpha.frag.spv: default_alpha.frag
+	@echo "GLSLC: [FRAG] 'default_alpha.frag'"
+	$(SILENT) mkdir -p "../../assets/a12/shaders"
+	$(SILENT) "../../third_party/glslc/glslc-linux-x86_64" -O --target-env=vulkan1.4 --target-spv=spv1.5  -o "../../assets/a12/shaders/default_alpha.frag.spv" "default_alpha.frag"
 ../../assets/a12/shaders/fullscreen.vert.spv: fullscreen.vert
 	@echo "GLSLC: [VERT] 'fullscreen.vert'"
 	$(SILENT) mkdir -p "../../assets/a12/shaders"
