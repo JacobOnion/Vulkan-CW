@@ -7,7 +7,7 @@ void record_commands(
     SceneContext aContext,
     std::vector<RenderItem> const& aOpaque,
     std::vector<RenderItem> const& aTransparent,
-	std::uint32_t aDebugView)
+	RenderVariants aVariants)
 {
     // Begin recording commands
 		VkCommandBufferBeginInfo begInfo{};
@@ -23,14 +23,14 @@ void record_commands(
 		}
 		
 		// Upload debug view
-		if (aDebugView != 0)
-			vkCmdPushConstants(aCmdBuff, aContext.pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aDebugView), &aDebugView);
+		if (aVariants.debugView != 0)
+			vkCmdPushConstants(aCmdBuff, aContext.pipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aVariants.debugView), &aVariants.debugView);
 
 		static_assert(sizeof(SceneUniform) == sizeof(aContext.uniform));
 
 		// Upload scene uniforms
 		lut::buffer_barrier( aCmdBuff, aContext.sceneUBO,
-			VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT, // changed
+			VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
 			VK_ACCESS_2_UNIFORM_READ_BIT,
 			VK_PIPELINE_STAGE_2_CLEAR_BIT,// vkCmdUpdateBuffer() is a ”clear command”
 			VK_ACCESS_2_TRANSFER_WRITE_BIT
@@ -42,7 +42,7 @@ void record_commands(
 		lut::buffer_barrier( aCmdBuff, aContext.sceneUBO,
 			VK_PIPELINE_STAGE_2_CLEAR_BIT,
 			VK_ACCESS_2_TRANSFER_WRITE_BIT,
-			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, // changed
+			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
 			VK_ACCESS_2_UNIFORM_READ_BIT
 		);
 
@@ -155,6 +155,7 @@ void record_commands(
 	
 		// End rendering
 		vkCmdEndRendering( aCmdBuff );
+		
 
 		lut::image_barrier( aCmdBuff, aTargets.preRenderColor.image,
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -168,11 +169,19 @@ void record_commands(
 		lut::image_barrier( aCmdBuff, aTargets.color.image,
 		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
 		VK_ACCESS_2_NONE,
-		VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+		VK_IMAGE_LAYOUT_UNDEFINED,
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
 		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
 		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
 		);
+
+		
+		// Upload debug view
+		//if (aVariants.mosaic)
+		vkCmdPushConstants(aCmdBuff, aContext.fullscreenPipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(aVariants.mosaic), &aVariants.mosaic);
+
+		glm::vec2 resolution = glm::vec2(aTargets.extent.width, aTargets.extent.height);	
+		vkCmdPushConstants(aCmdBuff, aContext.fullscreenPipelineLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 8, sizeof(resolution), &resolution);
 
 
 		// Begin second pass

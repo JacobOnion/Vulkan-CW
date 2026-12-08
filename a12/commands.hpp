@@ -8,7 +8,7 @@ void record_commands(
     SceneContext aContext,
     std::vector<RenderItem> const& aOpaque,
     std::vector<RenderItem> const& aTransparent,
-    std::uint32_t aDebugView
+    RenderVariants aVariants
 );
 
 

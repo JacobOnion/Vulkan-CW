@@ -22,6 +22,12 @@ struct ImageAndView
     VkImageView view;
 };
 
+// Available variations of the standard renderer
+struct RenderVariants
+{
+    std::uint32_t debugView;
+    std::uint32_t mosaic;
+};
 
 // Scene data
 struct SceneUniform

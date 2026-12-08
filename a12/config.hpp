@@ -25,10 +25,6 @@ namespace cfg
 	constexpr char const* kTempleModel = MODELDIR_ "suntemple202627.comp5892mesh";
 #		undef MODEL_DIR
 
-    // Textures
-#		define ASSETDIR_ "assets/a12/suntemple202627-tex/"
-    constexpr char const* kTempleTex = ASSETDIR_ "M_Arch_Inst_0_BaseColor.png";  // Obviously temp, change later
-#		undef ASSETDIR_
 
 	constexpr glm::vec3 const lightPos = glm::vec3(-0.2972f, 7.3100f, -11.9532f);
 	constexpr glm::vec3 const lightCol = glm::vec3(1.f, 1.f, 1.f);
@@ -51,7 +47,7 @@ namespace cfg
 		constexpr float kCameraFastMult = 3.5f; // speed multiplier
 		constexpr float kCameraSlowMult = 0.05f; // speed multiplier
 		
-		constexpr float kCameraMouseSensitivity = 0.005f; // radians per pixel
+		constexpr float kCameraMouseSensitivity = 0.001f; // radians per pixel
 
 
 		// Depth buffer format

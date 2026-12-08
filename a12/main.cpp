@@ -143,7 +143,7 @@ int main() try
 
 
 	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
-	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, objectLayout.handle);
+	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, modelLayout.handle);
 	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, objectLayout.handle);
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
@@ -175,7 +175,7 @@ int main() try
 		renderFinished.emplace_back( lut::create_semaphore( window.device ) );
 	}
 
-	// TODO: Load mesh data
+	// Load mesh data
 	TexturedMesh planeMesh = create_plane_mesh( window, allocator);
 	BakedModel templeModel = load_baked_model(cfg::kTempleModel);
 	std::vector<TempleMesh> templeMeshes;
@@ -197,8 +197,7 @@ int main() try
 	// Create descriptor pool
 	lut::DescriptorPool dpool = lut::create_descriptor_pool( window );
 
-	//TODO- allocate descriptor set for uniform buffer
-	//TODO- initialize descriptor set with vkUpdateDescriptorSets
+	// allocate descriptor set for uniform buffer
 	VkDescriptorSet sceneDescriptors = lut::alloc_desc_set( window, dpool.handle, sceneLayout.handle );
 	{
 		VkWriteDescriptorSet desc[1]{};
@@ -219,7 +218,7 @@ int main() try
 		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
 	}
 	
-	//TODO- load textures into image
+	// load textures into image
 	std::vector<lut::Image> templeTextures;
 	std::vector<lut::ImageView> templeTexViews;
 	{
@@ -234,12 +233,11 @@ int main() try
 			assert(tex.image != VK_NULL_HANDLE);
 			
 			templeTextures.push_back(std::move(tex));
-			// NOTE: may need to use different formats for each texture
 			templeTexViews.push_back(lut::create_image_view_texture2d(window, templeTextures.back().image, format));
 		}
 	}
 
-	//TODO- create default texture sampler
+	// create default texture sampler
 	lut::Sampler defaultSampler = lut::create_default_sampler( window );
 
 	// Create descriptor set for texture
@@ -359,10 +357,8 @@ int main() try
 		}
 
 		// Wait for per-frame resources to be available
-		std::print("size is {}\n", cbuffers.size());
 		frameIndex++;
 		frameIndex %= cbuffers.size();
-		std::print( stderr, "here\n");
 
 		assert ( frameIndex < frameDone.size() );
 
@@ -378,7 +374,6 @@ int main() try
 		assert( frameIndex < imageAvailable.size() );
 		
 		std::uint32_t imageIndex = 0;
-		std::print("before image\n");
 		auto const acquireRes = vkAcquireNextImageKHR(
 			window.device,
 			window.swapchain,
@@ -425,7 +420,13 @@ int main() try
 		previousClock = now;
 
 		uint32_t mode = uint32_t(gDebugView);
-		std::cout << "mode:" << mode << std::endl;
+		uint32_t mosaic = postProcessingEnabled ? (uint32_t)1 : (uint32_t)0;
+
+		
+		RenderVariants variants = RenderVariants {
+			mode,
+			mosaic
+		};
 		
 			// Select correct pipeline and layout depending on if debug views are enabled
 		lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
@@ -488,7 +489,6 @@ int main() try
 		{
 			if ( templeModel.materials[templeMeshes[i].materialId].alphaMaskTextureId != 0xffffffff)
 			{
-				std::cout << "transparent\n";
 				transparents.push_back( RenderItem {
 					currentAlphaPipe.handle,
 					templeMeshes[i].indices.buffer,
@@ -501,7 +501,6 @@ int main() try
 			}
 			else
 			{
-				std::cout << "opaque\n";
 				opaques.push_back( RenderItem {
 					currentPipe.handle,
 					templeMeshes[i].indices.buffer,
@@ -513,11 +512,10 @@ int main() try
 				});
 			}
 		}
-		std::fprintf(stderr, "meshes=%zu matSets=%zu\n", opaques.size(), templeMatDescriptorSets.size());
 		//record and submit commands
 		assert( std::size_t(imageIndex) < window.swapImages.size() );
 		
-		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents, mode);
+		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents, variants);
 		
 		assert(std::size_t(imageIndex) < renderFinished.size());
 
@@ -573,6 +571,11 @@ namespace
 		if( GLFW_KEY_4 == aKey && GLFW_PRESS == aAction )
 		{
 			gDebugView = DebugView::DerivDepth;
+		}
+
+		if( GLFW_KEY_5 == aKey && GLFW_PRESS == aAction )
+		{
+			postProcessingEnabled = !postProcessingEnabled;
 		}
 
 

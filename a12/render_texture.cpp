@@ -44,7 +44,7 @@ lut::ImageWithView create_render_texture(lut::VulkanWindow const& aWindow,lut::A
     viewInfo.format = VK_FORMAT_R16G16B16A16_SFLOAT;
     viewInfo.components = VkComponentMapping{};
     viewInfo.subresourceRange = VkImageSubresourceRange{
-        VK_IMAGE_ASPECT_DEPTH_BIT,
+        VK_IMAGE_ASPECT_COLOR_BIT, // changed from VK_FORMAT_R16G16B16A16_SFLOAT
         0, 1,
         0, 1
     };

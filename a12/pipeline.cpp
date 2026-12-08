@@ -65,6 +65,34 @@ lut::PipelineLayout create_debug_pipeline_layout( lut::VulkanContext const& aCon
 }
 
 
+
+lut::PipelineLayout create_post_processing_pipeline_layout( lut::VulkanContext const& aContext,
+     VkDescriptorSetLayout aFullscreenLayout )
+{
+	VkDescriptorSetLayout layouts[1] = { aFullscreenLayout };
+
+	VkPushConstantRange pushConstantRange {};
+		pushConstantRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+		pushConstantRange.offset = 0;
+		pushConstantRange.size = 16;
+
+	VkPipelineLayoutCreateInfo layoutInfo{};
+	layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+	layoutInfo.setLayoutCount = 1;
+	layoutInfo.pSetLayouts = layouts;
+	layoutInfo.pushConstantRangeCount = 1;
+	layoutInfo.pPushConstantRanges = &pushConstantRange;
+
+	VkPipelineLayout layout = VK_NULL_HANDLE;
+	if( auto const res = vkCreatePipelineLayout( aContext.device, &layoutInfo, nullptr, &layout ); VK_SUCCESS != res )
+		throw lut::Error( "Unable to create post-processing pipeline layout\n"
+			"vkCreatePipelineLayout() returned {}", lut::to_string(res) );
+
+	return lut::PipelineLayout( aContext.device, layout );
+}
+
+
+
 lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow,
      VkPipelineLayout aPipelineLayout )
 {
@@ -601,10 +629,10 @@ lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelin
     VkPipeline pipe = VK_NULL_HANDLE;
     if ( auto const res = vkCreateGraphicsPipelines( aWindow.device, VK_NULL_HANDLE, 1, &pipeInfo, nullptr, &pipe ); VK_SUCCESS != res )
     {
-			throw lut::Error( "Unable to create graphics pipeline\n"
-			"vkCreateGraphicsPipelines() returned {}", lut::to_string(res)
-			);
-		}
+        throw lut::Error( "Unable to create graphics pipeline\n"
+        "vkCreateGraphicsPipelines() returned {}", lut::to_string(res)
+        );
+    }
     return lut::Pipeline( aWindow.device, pipe ); // changed from context to window
 }
 
@@ -754,23 +782,4 @@ lut::Pipeline create_post_processing_pipeline( lut::VulkanWindow const& aWindow,
 			);
 		}
     return lut::Pipeline( aWindow.device, pipe ); // changed from context to window
-}
-
-
-lut::PipelineLayout create_post_processing_pipeline_layout( lut::VulkanContext const& aContext,
-     VkDescriptorSetLayout aFullscreenLayout )
-{
-	VkDescriptorSetLayout layouts[1] = { aFullscreenLayout };
-
-	VkPipelineLayoutCreateInfo layoutInfo{};
-	layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-	layoutInfo.setLayoutCount = 1;
-	layoutInfo.pSetLayouts = layouts;
-
-	VkPipelineLayout layout = VK_NULL_HANDLE;
-	if( auto const res = vkCreatePipelineLayout( aContext.device, &layoutInfo, nullptr, &layout ); VK_SUCCESS != res )
-		throw lut::Error( "Unable to create post-processing pipeline layout\n"
-			"vkCreatePipelineLayout() returned {}", lut::to_string(res) );
-
-	return lut::PipelineLayout( aContext.device, layout );
 }
