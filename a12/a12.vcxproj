@@ -107,7 +107,9 @@
     <ClInclude Include="data_types.hpp" />
     <ClInclude Include="depth_buffer.hpp" />
     <ClInclude Include="descriptors.hpp" />
+    <ClInclude Include="overdraw_texture.hpp" />
     <ClInclude Include="pipeline.hpp" />
+    <ClInclude Include="render_texture.hpp" />
     <ClInclude Include="vertex_data.hpp" />
   </ItemGroup>
   <ItemGroup>
@@ -116,7 +118,9 @@
     <ClCompile Include="depth_buffer.cpp" />
     <ClCompile Include="descriptors.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="overdraw_texture.cpp" />
     <ClCompile Include="pipeline.cpp" />
+    <ClCompile Include="render_texture.cpp" />
     <ClCompile Include="vertex_data.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -135,6 +139,19 @@
     <ProjectReference Include="..\third_party\x-vma.vcxproj">
       <Project>{0E2E9510-7A42-BDC1-43C4-6021AF97B9F2}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Makefile" />
+    <None Include="shaders\debug.frag" />
+    <None Include="shaders\default.frag" />
+    <None Include="shaders\default.vert" />
+    <None Include="shaders\default_alpha.frag" />
+    <None Include="shaders\fullscreen.frag" />
+    <None Include="shaders\fullscreen.vert" />
+    <None Include="shaders\Makefile" />
+    <None Include="shaders\overdraw.frag" />
+    <None Include="shaders\shadowmap.frag" />
+    <None Include="shaders\shadowmap.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

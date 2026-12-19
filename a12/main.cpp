@@ -49,6 +49,7 @@ namespace lut = labut2;
 #include "pipeline.hpp"
 #include "depth_buffer.hpp"
 #include "render_texture.hpp"
+#include "overdraw_texture.hpp"
 
 #include "vertex_data.hpp"
 /* 
@@ -119,6 +120,7 @@ namespace
 
 int main() try
 {
+	std::printf("cwd: %s\n", std::filesystem::current_path().string().c_str());
 	// Create Vulkan Window
 	auto window = lut::make_vulkan_window();
 
@@ -155,7 +157,8 @@ int main() try
 	// Create intermediate render texture
 	//lut::Image renderTex = lut::create_render_texture2d(allocator, window.swapchainExtent.width, window.swapchainExtent.height);
 	lut::ImageWithView renderTexture = create_render_texture(window, allocator);
-	
+	lut::ImageWithView overdrawTexture = create_overdraw_texture(window, allocator);
+
 	// Create depth buffer
 	lut::ImageWithView depthBuffer = create_depth_buffer( window, allocator );
 
@@ -341,6 +344,24 @@ int main() try
 			vkDeviceWaitIdle(window.device);
 			lut::recreate_swapchain(window);
 			renderTexture = create_render_texture( window, allocator );
+
+			VkWriteDescriptorSet desc[1]{};
+
+			VkDescriptorImageInfo fullscreenInfo{};
+			fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			fullscreenInfo.imageView = renderTexture.view;
+			fullscreenInfo.sampler = defaultSampler.handle;
+
+			desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			desc[0].dstSet = fullscreenDescriptors;
+			desc[0].dstBinding = 0;
+			desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			desc[0].descriptorCount = 1;
+			desc[0].pImageInfo = &fullscreenInfo;
+
+			constexpr auto numSets = sizeof(desc) / sizeof(desc[0]);
+			vkUpdateDescriptorSets(window.device, numSets, desc, 0, nullptr);
+
 			depthBuffer = create_depth_buffer( window, allocator );
 			renderFinished.clear();
 			

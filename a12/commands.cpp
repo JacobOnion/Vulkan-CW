@@ -212,6 +212,7 @@ void record_commands(
 			aContext.fullscreenPipelineLayout, 0, 1,
 			&aContext.fullscreenDescriptors, 0, nullptr );
 
+		// Draw fullscreen triangle
 		vkCmdDraw( aCmdBuff, 3, 1, 0, 0 );
 	
 		// End rendering
