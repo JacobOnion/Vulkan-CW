@@ -140,13 +140,14 @@ int main() try
 	// Initialize resources
 	lut::DescriptorSetLayout sceneLayout = create_scene_descriptor_layout( window );
 	lut::DescriptorSetLayout objectLayout = create_object_descriptor_layout(window);
+	lut::DescriptorSetLayout fullscreenLayout = create_fullscreen_descriptor_layout(window);
 
 	lut::DescriptorSetLayout modelLayout = create_model_descriptor_layout( window );
 
 
 	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
 	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, modelLayout.handle);
-	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, objectLayout.handle);
+	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, fullscreenLayout.handle); // changed
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
 	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
@@ -303,23 +304,24 @@ int main() try
 	}
 	
 	
-	// Descriptor set for fullscreen render pass (reuse objectLayout, it has what we need)
-	VkDescriptorSet fullscreenDescriptors = lut::alloc_desc_set( window, dpool.handle, objectLayout.handle );
+	// Descriptor set for fullscreen render pass
+	VkDescriptorSet fullscreenDescriptors = lut::alloc_desc_set( window, dpool.handle, fullscreenLayout.handle ); // changed from objectLayout
 	{
-		VkWriteDescriptorSet desc[1]{};
+		VkWriteDescriptorSet desc[3]{}; // added 2 attachments
+		for (int i = 0; i < 3; ++i)
+		{
+			VkDescriptorImageInfo fullscreenInfo{};
+			fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			fullscreenInfo.imageView = renderTexture.view;
+			fullscreenInfo.sampler = defaultSampler.handle;
 
-		VkDescriptorImageInfo fullscreenInfo{};
-		fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-		fullscreenInfo.imageView = renderTexture.view;
-		fullscreenInfo.sampler = defaultSampler.handle;
-		
-		desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-		desc[0].dstSet = fullscreenDescriptors;
-		desc[0].dstBinding = 0;
-		desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-		desc[0].descriptorCount = 1;
-		desc[0].pImageInfo = &fullscreenInfo;
-		
+			desc[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			desc[i].dstSet = fullscreenDescriptors;
+			desc[i].dstBinding = i;
+			desc[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			desc[i].descriptorCount = 1;
+			desc[i].pImageInfo = &fullscreenInfo;
+		}
 		
 		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
 		vkUpdateDescriptorSets( window.device, numSets, desc, 0, nullptr );
@@ -343,24 +345,29 @@ int main() try
 		{
 			vkDeviceWaitIdle(window.device);
 			lut::recreate_swapchain(window);
-			renderTexture = create_render_texture( window, allocator );
+			//REWRITE THIS
+				renderTexture = create_render_texture( window, allocator );
 
-			VkWriteDescriptorSet desc[1]{};
+				VkWriteDescriptorSet desc[3]{};
+				for (int i = 0; i < 3; ++i)
+				{
+					VkDescriptorImageInfo fullscreenInfo{};
+					fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+					fullscreenInfo.imageView = renderTexture.view;
+					fullscreenInfo.sampler = defaultSampler.handle;
 
-			VkDescriptorImageInfo fullscreenInfo{};
-			fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-			fullscreenInfo.imageView = renderTexture.view;
-			fullscreenInfo.sampler = defaultSampler.handle;
+					desc[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+					desc[i].dstSet = fullscreenDescriptors;
+					desc[i].dstBinding = i;
+					desc[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+					desc[i].descriptorCount = 1;
+					desc[i].pImageInfo = &fullscreenInfo;
+				}
 
-			desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-			desc[0].dstSet = fullscreenDescriptors;
-			desc[0].dstBinding = 0;
-			desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-			desc[0].descriptorCount = 1;
-			desc[0].pImageInfo = &fullscreenInfo;
+				constexpr auto numSets = sizeof(desc) / sizeof(desc[0]);
+				vkUpdateDescriptorSets(window.device, numSets, desc, 0, nullptr);
 
-			constexpr auto numSets = sizeof(desc) / sizeof(desc[0]);
-			vkUpdateDescriptorSets(window.device, numSets, desc, 0, nullptr);
+
 
 			depthBuffer = create_depth_buffer( window, allocator );
 			renderFinished.clear();
@@ -479,13 +486,23 @@ int main() try
 		depthTarget.image = depthBuffer.image;
 		depthTarget.view = depthBuffer.view;
 
-		ImageAndView preRenderTarget;
-		preRenderTarget.image = renderTexture.image;
-		preRenderTarget.view = renderTexture.view;
+		ImageAndView preRenderColor;
+		preRenderColor.image = renderTexture.image;
+		preRenderColor.view = renderTexture.view;
+		
+		ImageAndView normalsTarget;
+		normalsTarget.image = renderTexture.image;
+		normalsTarget.view = renderTexture.view;
+
+		ImageAndView materialsTarget;
+		materialsTarget.image = renderTexture.image;
+		materialsTarget.view = renderTexture.view;
 
 		FrameTargets targets = FrameTargets {colorTarget,
 			 depthTarget,
-			 preRenderTarget,
+			 preRenderColor,
+			 normalsTarget,
+			 materialsTarget,
 			  window.swapchainExtent};
 
 		SceneContext context = SceneContext {
@@ -594,7 +611,7 @@ namespace
 			gDebugView = DebugView::DerivDepth;
 		}
 
-		if( GLFW_KEY_5 == aKey && GLFW_PRESS == aAction )
+		if( GLFW_KEY_0 == aKey && GLFW_PRESS == aAction )
 		{
 			postProcessingEnabled = !postProcessingEnabled;
 		}

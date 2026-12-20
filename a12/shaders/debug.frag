@@ -37,7 +37,7 @@ void main()
 {
     vec3 color = texture( uTexColor, v2fTexCoord ).rgb;
     switch (uDebugView.mode) {
-        case 1:
+        case 1: // mipmap levels
             vec2 lod = textureQueryLod(uTexColor, v2fTexCoord);
             int maxId = 7;
             int low = clamp(int(floor(lod.x)), 0, maxId);
@@ -53,9 +53,9 @@ void main()
             float dzdy = dFdy(gl_FragCoord.z);
             color = vec3(abs(dzdx), abs(dzdy), 0.0) * depthScale;
         case 4: // overdraw
-            color = vec3(1.0, 1.0, 1.0); break;
+            color = vec3(1.0, 0.0, 1.0); break;
         case 5: // overshading
-            color = vec3(1.0, 1.0, 1.0); break;
+            color = vec3(1.0, 1.0, 0.0); break;
     }
     oColor = vec4(color, 1.0);
     //oColor = vec4(1.0, 0.0, 0.0, 1.0);

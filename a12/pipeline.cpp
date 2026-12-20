@@ -222,13 +222,16 @@ lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow,
 
 		// We define one blend state per color attachment - this example uses a single color attachment, so we only
 		// need one. Right now, we don’t do any blending, so we can ignore most of the members.
-		VkPipelineColorBlendAttachmentState blendStates[1]{};
-		blendStates[0].blendEnable = VK_FALSE;
-		blendStates[0].colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+		VkPipelineColorBlendAttachmentState blendStates[3]{}; // added for G buffer
+		for (int i = 0; i < 3; ++i)
+		{
+			blendStates[i].blendEnable = VK_FALSE;
+			blendStates[i].colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+		}
 		VkPipelineColorBlendStateCreateInfo blendInfo{};
 		blendInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
 		blendInfo.logicOpEnable = VK_FALSE;
-		blendInfo.attachmentCount = 1;
+		blendInfo.attachmentCount = 3; // 3 now
 		blendInfo.pAttachments = blendStates;
 
 		// Pipeline rendering info
@@ -236,8 +239,8 @@ lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow,
 		VkPipelineRenderingCreateInfo renderingInfo{};
 		renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
 
-		VkFormat const colorFormats[] = { VK_FORMAT_R16G16B16A16_SFLOAT };  // maybe??
-		renderingInfo.colorAttachmentCount = 1;
+		VkFormat const colorFormats[3] = { VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R16G16B16_SNORM, VK_FORMAT_R8G8_UNORM};  // maybe??
+		renderingInfo.colorAttachmentCount = 3; // changing this for G buffer
 		renderingInfo.pColorAttachmentFormats = colorFormats;
 
 		renderingInfo.depthAttachmentFormat = cfg::kDepthFormat;

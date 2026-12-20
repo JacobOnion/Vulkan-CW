@@ -46,14 +46,30 @@ void record_commands(
 			VK_ACCESS_2_UNIFORM_READ_BIT
 		);
 
-		// Barrier: Ensure the color attachment image is in the right layout
+		// Barrier: Ensure the attachment images are in the right layout
 		lut::image_barrier( aCmdBuff, aTargets.preRenderColor.image,
-		VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
-		VK_ACCESS_2_NONE,
-		VK_IMAGE_LAYOUT_UNDEFINED,
-		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+			VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
+			VK_ACCESS_2_NONE,
+			VK_IMAGE_LAYOUT_UNDEFINED,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+		);
+		lut::image_barrier(aCmdBuff, aTargets.normals.image,
+			VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
+			VK_ACCESS_2_NONE,
+			VK_IMAGE_LAYOUT_UNDEFINED,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+		);
+		lut::image_barrier(aCmdBuff, aTargets.materials.image,
+			VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT,
+			VK_ACCESS_2_NONE,
+			VK_IMAGE_LAYOUT_UNDEFINED,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
 		);
 
 		// Same for depth buffer
@@ -73,24 +89,30 @@ void record_commands(
 		);
 
 
-		// Begin rendering		
-		VkRenderingAttachmentInfo colorAttach[1]{};
-		colorAttach[0].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-		colorAttach[0].imageView = aTargets.preRenderColor.view;
-		colorAttach[0].imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
-		colorAttach[0].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-		colorAttach[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-		colorAttach[0].clearValue.color.float32[0] = 0.1f;
-		colorAttach[0].clearValue.color.float32[1] = 0.1f;
-		colorAttach[0].clearValue.color.float32[2] = 0.1f;
-		colorAttach[0].clearValue.color.float32[3] = 1.f;
+		// Begin rendering
+
+		VkRenderingAttachmentInfo colorAttach[3]{};
+		VkImageView views[3] = { aTargets.preRenderColor.view, aTargets.normals.view, aTargets.materials.view };
+
+		for (int i = 0; i < 3; ++i)
+		{
+			colorAttach[i].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+			colorAttach[i].imageView = views[i];
+			colorAttach[i].imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
+			colorAttach[i].loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+			colorAttach[i].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+			colorAttach[i].clearValue.color.float32[0] = 0.1f;
+			colorAttach[i].clearValue.color.float32[1] = 0.1f;
+			colorAttach[i].clearValue.color.float32[2] = 0.1f;
+			colorAttach[i].clearValue.color.float32[3] = 1.f;
+		}
 
 		VkRenderingAttachmentInfo depthAttach{};
 		depthAttach.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
 		depthAttach.imageView = aTargets.depth.view;
 		depthAttach.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
 		depthAttach.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-		depthAttach.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+		depthAttach.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
 		depthAttach.clearValue.depthStencil.depth = 1.f;
 	
 		VkRenderingInfo renderInfo{};
@@ -98,7 +120,7 @@ void record_commands(
 		renderInfo.layerCount = 1;
 		renderInfo.renderArea.offset = VkOffset2D{ 0, 0 };
 		renderInfo.renderArea.extent = VkExtent2D{ aTargets.extent.width, aTargets.extent.height };
-		renderInfo.colorAttachmentCount = 1;
+		renderInfo.colorAttachmentCount = 3;
 		renderInfo.pColorAttachments = colorAttach;
 		renderInfo.pDepthAttachment = &depthAttach;
 	
@@ -148,23 +170,45 @@ void record_commands(
             //vkCmdDraw( aCmdBuff, item.vertCount, 1, 0, 0);
 			vkCmdDrawIndexed(aCmdBuff, item.vertCount, 1, 0, 0, 0);        
 		}
-			
-	
-		// Draw a triangle = three vertices
-		//vkCmdDraw( aCmdBuff, 3, 1, 0, 0 );
 	
 		// End rendering
 		vkCmdEndRendering( aCmdBuff );
 		
-
+		// Transition the images to shader read-only layout for the next pass
 		lut::image_barrier( aCmdBuff, aTargets.preRenderColor.image,
-		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-		VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-		VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-		VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+			VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
 		);
+		lut::image_barrier(aCmdBuff, aTargets.normals.image,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+			VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+		);
+		lut::image_barrier(aCmdBuff, aTargets.materials.image,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+			VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+		);
+
+		lut::image_barrier(aCmdBuff, aTargets.depth.image,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, // maybe change to DEPTH_FORMAT?
+			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+			VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+		);
+
 
 		lut::image_barrier( aCmdBuff, aTargets.color.image,
 		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
@@ -185,6 +229,26 @@ void record_commands(
 
 
 		// Begin second pass
+
+		// Upload scene uniforms
+		lut::buffer_barrier(aCmdBuff, aContext.sceneUBO,
+			VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
+			VK_ACCESS_2_UNIFORM_READ_BIT,
+			VK_PIPELINE_STAGE_2_CLEAR_BIT,// vkCmdUpdateBuffer() is a ”clear command”
+			VK_ACCESS_2_TRANSFER_WRITE_BIT
+		);
+
+		vkCmdUpdateBuffer(aCmdBuff, aContext.sceneUBO, 0, sizeof(aContext.uniform), &aContext.uniform);
+
+
+		lut::buffer_barrier(aCmdBuff, aContext.sceneUBO,
+			VK_PIPELINE_STAGE_2_CLEAR_BIT,
+			VK_ACCESS_2_TRANSFER_WRITE_BIT,
+			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
+			VK_ACCESS_2_UNIFORM_READ_BIT
+		);
+
+
 		VkRenderingAttachmentInfo sceneColor[1]{};
 		sceneColor[0].sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
 		sceneColor[0].imageView = aTargets.color.view;
@@ -203,11 +267,12 @@ void record_commands(
 		postProcessingRenderInfo.renderArea.extent = VkExtent2D{ aTargets.extent.width, aTargets.extent.height };
 		postProcessingRenderInfo.colorAttachmentCount = 1;
 		postProcessingRenderInfo.pColorAttachments = sceneColor;
-		postProcessingRenderInfo.pDepthAttachment = nullptr;
+		postProcessingRenderInfo.pDepthAttachment = &depthAttach;
 
 		vkCmdBeginRendering( aCmdBuff, &postProcessingRenderInfo );
 
 		vkCmdBindPipeline( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.fullscreenPipe );
+		
 		vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS,
 			aContext.fullscreenPipelineLayout, 0, 1,
 			&aContext.fullscreenDescriptors, 0, nullptr );

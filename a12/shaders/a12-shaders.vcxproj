@@ -91,6 +91,12 @@
       <Message>GLSLC: [VERT] '%(Filename)%(Extension)'</Message>
     </CustomBuild>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="default_alpha.frag" />
+    <None Include="fullscreen.frag" />
+    <None Include="fullscreen_mosaic.frag" />
+    <None Include="overdraw.frag" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
