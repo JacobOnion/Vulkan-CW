@@ -9,6 +9,8 @@ lut::PipelineLayout create_debug_pipeline_layout( lut::VulkanContext const& aCon
 
 lut::PipelineLayout create_post_processing_pipeline_layout(lut::VulkanContext const& aContext, VkDescriptorSetLayout aSceneLayout, VkDescriptorSetLayout aFullscreenLayout);
 
+lut::PipelineLayout create_overdraw_pipeline_layout(lut::VulkanContext const& aContext, VkDescriptorSetLayout aFullscreenLayout);
+
 lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
 
 lut::Pipeline create_debug_pipeline( lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout );
@@ -20,3 +22,5 @@ lut::Pipeline create_post_processing_pipeline( lut::VulkanWindow const& aWindow,
 lut::Pipeline create_overdraw_pipeline(lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout);
 
 lut::Pipeline create_overshading_pipeline(lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout);
+
+lut::Pipeline create_visualisation_pipeline(lut::VulkanWindow const& aWindow, VkPipelineLayout aPipelineLayout);

@@ -6,7 +6,7 @@ lut::ImageWithView create_overdraw_texture(lut::VulkanWindow const& aWindow, lut
     VkImageCreateInfo imageInfo{};
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
-    imageInfo.format = VK_FORMAT_R16_SFLOAT;
+    imageInfo.format = VK_FORMAT_R32_SFLOAT;
     imageInfo.extent.width = aWindow.swapchainExtent.width;
 
     imageInfo.extent.height = aWindow.swapchainExtent.height;
@@ -41,7 +41,7 @@ lut::ImageWithView create_overdraw_texture(lut::VulkanWindow const& aWindow, lut
     viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     viewInfo.image = overdrawTexture.image;
     viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-    viewInfo.format = VK_FORMAT_R16_SFLOAT;
+    viewInfo.format = VK_FORMAT_R32_SFLOAT;
     viewInfo.components = VkComponentMapping{};
     viewInfo.subresourceRange = VkImageSubresourceRange{
         VK_IMAGE_ASPECT_COLOR_BIT,

@@ -93,7 +93,7 @@ namespace
 
 		void update_user_state( UserState&, float aElapsedTime );
 
-		enum class DebugView : std::uint32_t { Off = 0, MipLevels, FragDepth, DerivDepth };
+		enum class DebugView : std::uint32_t { Off = 0, MipLevels, FragDepth, DerivDepth, Overdraw, OverShading };
 			DebugView gDebugView = DebugView::Off;
 
 		bool postProcessingEnabled = false;
@@ -141,6 +141,7 @@ int main() try
 	lut::DescriptorSetLayout sceneLayout = create_scene_descriptor_layout( window );
 	lut::DescriptorSetLayout objectLayout = create_object_descriptor_layout(window);
 	lut::DescriptorSetLayout fullscreenLayout = create_fullscreen_descriptor_layout(window);
+	lut::DescriptorSetLayout overdrawLayout = create_overdraw_descriptor_layout(window);
 
 	lut::DescriptorSetLayout modelLayout = create_model_descriptor_layout( window );
 
@@ -148,11 +149,14 @@ int main() try
 	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
 	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, modelLayout.handle);
 	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, sceneLayout.handle, fullscreenLayout.handle); // changed
+	lut::PipelineLayout overdrawPipeLayout = create_overdraw_pipeline_layout(window, overdrawLayout.handle);
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
 	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
+	lut::Pipeline overdrawPipe = create_overdraw_pipeline(window, pipeLayout.handle); // maybe needs a new layout
+	lut::Pipeline overshadingPipe = create_overshading_pipeline(window, pipeLayout.handle);
+	lut::Pipeline visualisationPipe = create_visualisation_pipeline(window, overdrawPipeLayout.handle);
 	lut::Pipeline alphaPipe = create_alpha_pipeline (window, pipeLayout.handle);
-	//lut::Pipeline prePassPipe = create_pre_pass_pipeline(window, pipeLayout.handle);
 	lut::Pipeline postPipe = create_post_processing_pipeline( window, fullscreenPipeLayout.handle);
 
 	// Create intermediate render texture
@@ -160,7 +164,8 @@ int main() try
 	lut::ImageWithView renderTexture = create_render_texture(window, allocator);
 	lut::ImageWithView normalsTexture = create_normal_texture(window, allocator);
 	lut::ImageWithView materialsTexture = create_material_texture(window, allocator);
-	lut::ImageWithView overdrawTexture = create_overdraw_texture(window, allocator);
+	//lut::ImageWithView overdrawTexture = create_overdraw_texture(window, allocator);
+	lut::ImageWithView counterTexture = create_counter_texture(window, allocator);
 
 	// Create depth buffer
 	lut::ImageWithView depthBuffer = create_depth_buffer( window, allocator );
@@ -349,6 +354,33 @@ int main() try
 	}
 
 
+	ImageAndView renderCount;
+	renderCount.image = counterTexture.image;
+	renderCount.view = counterTexture.view;
+
+
+	VkDescriptorSet OverdrawDescriptors = lut::alloc_desc_set(window, dpool.handle, overdrawLayout.handle); // changed from objectLayout
+	{
+		VkDescriptorImageInfo fullscreenInfo[1]{};
+		VkWriteDescriptorSet desc[1]{};
+
+			fullscreenInfo[0].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			fullscreenInfo[0].imageView = renderCount.view;
+			fullscreenInfo[0].sampler = defaultSampler.handle;
+
+			desc[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			desc[0].dstSet = OverdrawDescriptors;
+			desc[0].dstBinding = 0;
+			desc[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			desc[0].descriptorCount = 1;
+			desc[0].pImageInfo = &fullscreenInfo[0];
+		
+
+		constexpr auto numSets = sizeof(desc) / sizeof(desc[0]);
+		vkUpdateDescriptorSets(window.device, numSets, desc, 0, nullptr);
+	}
+
+
 
 	//VkDeviceSize alignment = window.device.min
 	//VkDeviceSize lightingOffset = (sizeof())
@@ -388,7 +420,7 @@ int main() try
 				constexpr auto numSets = sizeof(desc) / sizeof(desc[0]);
 				vkUpdateDescriptorSets(window.device, numSets, desc, 0, nullptr);
 
-
+				// ADD OVERDRAW
 
 			depthBuffer = create_depth_buffer( window, allocator );
 			renderFinished.clear();
@@ -478,14 +510,17 @@ int main() try
 		};
 		
 			// Select correct pipeline and layout depending on if debug views are enabled
-		//lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
-		//lut::Pipeline const& currentPipe = (gDebugView != DebugView::Off) ? debugPipe : pipe;
-		//lut::Pipeline const& currentAlphaPipe = (gDebugView != DebugView::Off) ? debugPipe : alphaPipe;
+		bool const debug = gDebugView != DebugView::Off;
+		bool const overdraw = gDebugView == DebugView::Overdraw;
+		
+		lut::PipelineLayout const& currentPipeLayout = overdraw ? pipeLayout : debug ? debugPipeLayout : pipeLayout;
+		lut::Pipeline const& currentPipe = overdraw ? overdrawPipe : debug ? debugPipe : pipe;
+		lut::Pipeline const& currentAlphaPipe = overdraw ? overdrawPipe : debug ? debugPipe : alphaPipe;
 
 
-		lut::PipelineLayout const& currentPipeLayout = pipeLayout;
-		lut::Pipeline const& currentPipe = pipe;
-		lut::Pipeline const& currentAlphaPipe = alphaPipe;
+		//lut::PipelineLayout const& currentPipeLayout = pipeLayout;
+		//lut::Pipeline const& currentPipe = pipe;
+		//lut::Pipeline const& currentAlphaPipe = alphaPipe;
 
 
 		update_user_state( state, dt );
@@ -508,11 +543,13 @@ int main() try
 		colorTarget.image = window.swapImages[imageIndex];
 		colorTarget.view = window.swapViews[imageIndex];
 
+
 		FrameTargets targets = FrameTargets{ colorTarget,
 		 depthTarget,
 		 preRenderColor,
 		 normalsTarget,
 		 materialsTarget,
+		 renderCount,
 		  window.swapchainExtent };
 		
 
@@ -527,8 +564,8 @@ int main() try
 		};
 
 
-		if (gDebugView != DebugView::Off)
-			context.pipelineLayout = debugPipeLayout.handle;
+		//if (gDebugView != DebugView::Off)
+		//	context.pipelineLayout = debugPipeLayout.handle;
 
 		std::vector<RenderItem> opaques;
 		std::vector<RenderItem> transparents;
@@ -564,7 +601,17 @@ int main() try
 		//record and submit commands
 		assert( std::size_t(imageIndex) < window.swapImages.size() );
 		
-		record_commands(cbuffers[frameIndex], targets, context, opaques, transparents, variants);
+		if (gDebugView == DebugView::Overdraw)
+		{
+			context.fullscreenPipe = visualisationPipe.handle;
+			context.fullscreenPipelineLayout = overdrawPipeLayout.handle;
+			context.fullscreenDescriptors = OverdrawDescriptors;
+			record_overdraw_commands(cbuffers[frameIndex], targets, context, opaques, transparents, variants);
+		}
+		else if (gDebugView != DebugView::Off )
+			record_debug_commands(cbuffers[frameIndex], targets, context, opaques, transparents, variants);
+		else
+			record_commands(cbuffers[frameIndex], targets, context, opaques, transparents, variants);
 		
 		assert(std::size_t(imageIndex) < renderFinished.size());
 
@@ -620,6 +667,10 @@ namespace
 		if( GLFW_KEY_4 == aKey && GLFW_PRESS == aAction )
 		{
 			gDebugView = DebugView::DerivDepth;
+		}
+		if (GLFW_KEY_5 == aKey && GLFW_PRESS == aAction)
+		{
+			gDebugView = DebugView::Overdraw;
 		}
 
 		if( GLFW_KEY_0 == aKey && GLFW_PRESS == aAction )

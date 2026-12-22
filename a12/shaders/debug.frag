@@ -52,10 +52,10 @@ void main()
             float dzdx = dFdx(gl_FragCoord.z);
             float dzdy = dFdy(gl_FragCoord.z);
             color = vec3(abs(dzdx), abs(dzdy), 0.0) * depthScale;
-        case 4: // overdraw
-            color = vec3(1.0, 0.0, 1.0); break;
-        case 5: // overshading
-            color = vec3(1.0, 1.0, 0.0); break;
+        //case 4: // overdraw
+        //    color = vec3(1.0, 0.0, 1.0); break;
+        //case 5: // overshading
+        //    color = vec3(1.0, 1.0, 0.0); break;
     }
     oColor = vec4(color, 1.0);
     //oColor = vec4(1.0, 0.0, 0.0, 1.0);

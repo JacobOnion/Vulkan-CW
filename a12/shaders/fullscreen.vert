@@ -10,8 +10,6 @@ const vec2 kVertexPositions[3] = vec2[3] (
     vec2 (-1.f, 3.f)
 );
 
-//layout (set = 1, binding = 3) uniform sampler2D uDepth;
-
 
 layout( location = 0 ) out vec2 v2fUV;
 

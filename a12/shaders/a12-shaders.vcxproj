@@ -48,6 +48,13 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='release|x64'">
   </ItemDefinitionGroup>
   <ItemGroup>
+    <CustomBuild Include="basic.frag">
+      <FileType>Document</FileType>
+      <Command>IF NOT EXIST "$(SolutionDir)\assets\a12\shaders" (mkdir "$(SolutionDir)\assets\a12\shaders")
+"$(SolutionDir)/third_party/glslc/glslc-win-x86_64.exe" -O --target-env=vulkan1.4 --target-spv=spv1.5  -o "$(SolutionDir)/assets/a12/shaders/%(Filename)%(Extension).spv" "%(Identity)"</Command>
+      <Outputs>../../assets/a12/shaders/basic.frag.spv</Outputs>
+      <Message>GLSLC: [FRAG] '%(Filename)%(Extension)'</Message>
+    </CustomBuild>
     <CustomBuild Include="debug.frag">
       <FileType>Document</FileType>
       <Command>IF NOT EXIST "$(SolutionDir)\assets\a12\shaders" (mkdir "$(SolutionDir)\assets\a12\shaders")

@@ -50,6 +50,7 @@ struct FrameTargets
     ImageAndView const& preRenderColor;
     ImageAndView const& normals;
     ImageAndView const& materials;
+    ImageAndView const& drawCount;
     VkExtent2D const& extent;
 };
 
