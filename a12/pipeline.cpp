@@ -67,9 +67,10 @@ lut::PipelineLayout create_debug_pipeline_layout( lut::VulkanContext const& aCon
 
 
 lut::PipelineLayout create_post_processing_pipeline_layout( lut::VulkanContext const& aContext,
+	 VkDescriptorSetLayout aSceneLayout,
      VkDescriptorSetLayout aFullscreenLayout )
 {
-	VkDescriptorSetLayout layouts[1] = { aFullscreenLayout };
+	VkDescriptorSetLayout layouts[2] = { aSceneLayout, aFullscreenLayout };
 
 	VkPushConstantRange pushConstantRange {};
 		pushConstantRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
@@ -78,7 +79,7 @@ lut::PipelineLayout create_post_processing_pipeline_layout( lut::VulkanContext c
 
 	VkPipelineLayoutCreateInfo layoutInfo{};
 	layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-	layoutInfo.setLayoutCount = 1;
+	layoutInfo.setLayoutCount = sizeof(layouts) / sizeof(layouts[0]);
 	layoutInfo.pSetLayouts = layouts;
 	layoutInfo.pushConstantRangeCount = 1;
 	layoutInfo.pPushConstantRanges = &pushConstantRange;
@@ -239,7 +240,7 @@ lut::Pipeline create_pipeline( lut::VulkanWindow const& aWindow,
 		VkPipelineRenderingCreateInfo renderingInfo{};
 		renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
 
-		VkFormat const colorFormats[3] = { VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R16G16B16_SNORM, VK_FORMAT_R8G8_UNORM};  // maybe??
+		VkFormat const colorFormats[3] = { VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R16G16_SNORM, VK_FORMAT_R8G8_UNORM};  // maybe??
 		renderingInfo.colorAttachmentCount = 3; // changing this for G buffer
 		renderingInfo.pColorAttachmentFormats = colorFormats;
 
@@ -584,29 +585,31 @@ lut::Pipeline create_alpha_pipeline( lut::VulkanWindow const& aWindow, VkPipelin
 
     // We define one blend state per color attachment - this example uses a single color attachment, so we only
     // need one. Right now, we don’t do any blending, so we can ignore most of the members.
-    VkPipelineColorBlendAttachmentState blendStates[1]{};
-    blendStates[0].blendEnable = VK_FALSE;
-    blendStates[0].colorBlendOp = VK_BLEND_OP_ADD;
-    blendStates[0].srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
-    blendStates[0].dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
-    blendStates[0].colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-    
-    VkPipelineColorBlendStateCreateInfo blendInfo{};
-    blendInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
-    blendInfo.logicOpEnable = VK_FALSE;
-    blendInfo.attachmentCount = 1;
-    blendInfo.pAttachments = blendStates;
+	VkPipelineColorBlendAttachmentState blendStates[3]{}; // added for G buffer
+	for (int i = 0; i < 3; ++i)
+	{
+		blendStates[i].blendEnable = VK_FALSE;
+		blendStates[i].colorBlendOp = VK_BLEND_OP_ADD;
+		blendStates[i].srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+		blendStates[i].dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+		blendStates[i].colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+	}
+	VkPipelineColorBlendStateCreateInfo blendInfo{};
+	blendInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+	blendInfo.logicOpEnable = VK_FALSE;
+	blendInfo.attachmentCount = 3; // 3 now
+	blendInfo.pAttachments = blendStates;
 
-    // Pipeline rendering info
-    // This is related to dynamic rendering (core in Vulkan 1.3)
-    VkPipelineRenderingCreateInfo renderingInfo{};
-    renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+	// Pipeline rendering info
+	// This is related to dynamic rendering (core in Vulkan 1.3)
+	VkPipelineRenderingCreateInfo renderingInfo{};
+	renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
 
-    VkFormat const colorFormats[] = { VK_FORMAT_R16G16B16A16_SFLOAT };  // maybe??
-    renderingInfo.colorAttachmentCount = 1;
-    renderingInfo.pColorAttachmentFormats = colorFormats;
+	VkFormat const colorFormats[3] = { VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_R16G16_SNORM, VK_FORMAT_R8G8_UNORM };  // maybe??
+	renderingInfo.colorAttachmentCount = 3; // changing this for G buffer
+	renderingInfo.pColorAttachmentFormats = colorFormats;
 
-    renderingInfo.depthAttachmentFormat = cfg::kDepthFormat;
+	renderingInfo.depthAttachmentFormat = cfg::kDepthFormat;
 
 
     // Create pipeline

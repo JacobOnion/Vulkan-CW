@@ -201,17 +201,18 @@ void record_commands(
 		);
 
 		lut::image_barrier(aCmdBuff, aTargets.depth.image,
-			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-			VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
-			VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, // maybe change to DEPTH_FORMAT?
+			VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
+			VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,
+			VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, // maybe change to DEPTH_FORMAT?
 			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
 			VK_ACCESS_2_SHADER_SAMPLED_READ_BIT,
-			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+			VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+			VkImageSubresourceRange{ VK_IMAGE_ASPECT_DEPTH_BIT, 0, 1, 0, 1 }
 		);
 
 
 		lut::image_barrier( aCmdBuff, aTargets.color.image,
-		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,  // changed from VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT
 		VK_ACCESS_2_NONE,
 		VK_IMAGE_LAYOUT_UNDEFINED,
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -244,7 +245,7 @@ void record_commands(
 		lut::buffer_barrier(aCmdBuff, aContext.sceneUBO,
 			VK_PIPELINE_STAGE_2_CLEAR_BIT,
 			VK_ACCESS_2_TRANSFER_WRITE_BIT,
-			VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT,
+			VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
 			VK_ACCESS_2_UNIFORM_READ_BIT
 		);
 
@@ -267,14 +268,17 @@ void record_commands(
 		postProcessingRenderInfo.renderArea.extent = VkExtent2D{ aTargets.extent.width, aTargets.extent.height };
 		postProcessingRenderInfo.colorAttachmentCount = 1;
 		postProcessingRenderInfo.pColorAttachments = sceneColor;
-		postProcessingRenderInfo.pDepthAttachment = &depthAttach;
+		//postProcessingRenderInfo.pDepthAttachment = &depthAttach; // MAYBE REMOVE SINCE DEPTH IMAGE IS NOW READ ONLY SHADER
 
 		vkCmdBeginRendering( aCmdBuff, &postProcessingRenderInfo );
 
 		vkCmdBindPipeline( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.fullscreenPipe );
 		
+		vkCmdBindDescriptorSets(aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS, aContext.fullscreenPipelineLayout,
+			0, 1, &aContext.sceneDescriptors, 0, nullptr);
+		
 		vkCmdBindDescriptorSets( aCmdBuff, VK_PIPELINE_BIND_POINT_GRAPHICS,
-			aContext.fullscreenPipelineLayout, 0, 1,
+			aContext.fullscreenPipelineLayout, 1, 1,
 			&aContext.fullscreenDescriptors, 0, nullptr );
 
 		// Draw fullscreen triangle
@@ -288,7 +292,7 @@ void record_commands(
 		VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
 		VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
 		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-		VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
+			VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, // changed from VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT
 		VK_ACCESS_2_NONE,
 		VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
 		);

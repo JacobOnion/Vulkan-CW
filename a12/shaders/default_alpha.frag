@@ -33,13 +33,38 @@ layout( set = 1, binding = 2 ) uniform sampler2D uMetalness;
 
 layout( location = 0 ) out vec4 oColor;
 
+layout ( location = 1 ) out vec2 oNormal;
+
+layout ( location = 2 ) out vec2 oMaterial;
+
+
+// Functions for ocahedral encoding of normals
+vec2 signNotZero(vec2 v)
+{
+    return vec2(v.x >= 0.0 ? 1.0 : -1.0, v.y >= 0.0 ? 1.0 : -1.0);
+}
+
+vec2 octEncode(vec3 n)
+{
+    n /= abs(n.x) + abs(n.y) + abs(n.z);
+    vec2 e = n.z >= 0.0 ? n.xy : (1.0 - abs(n.yx)) * signNotZero(n.xy);
+    return e * 0.5 + 0.5;
+}
+
+
 void main()
 {
     vec4 baseColor = texture(uTexColor, v2fTexCoord);
     if (baseColor.a < 0.5)
         discard;
 
-    vec3 cmat = baseColor.rgb;
+    oColor = vec4(texture(uTexColor, v2fTexCoord).rgb, 1.0);
+    //oNormal = v2fNormal.xy;
+    oNormal = octEncode(normalize(v2fNormal));
+    oMaterial = vec2(texture(uRoughness, v2fTexCoord).r, texture(uMetalness, v2fTexCoord).r);
+
+
+    /*vec3 cmat = baseColor.rgb;
     float m = texture(uMetalness, v2fTexCoord).r;
     float tex = texture(uRoughness, v2fTexCoord).r;
     vec3 n = normalize(v2fNormal);
@@ -73,5 +98,5 @@ void main()
 
     vec3 finalLighting = ambient + fr * uScene.lightCol * NdotL;
     
-    oColor = vec4(finalLighting, 1.0);
+    oColor = vec4(finalLighting, 1.0);*/
 }

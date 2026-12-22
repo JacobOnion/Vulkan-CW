@@ -85,8 +85,9 @@ lut::DescriptorSetLayout create_model_descriptor_layout( lut::VulkanWindow const
 
 lut::DescriptorSetLayout create_fullscreen_descriptor_layout(lut::VulkanWindow const& aWindow)
 {
-    VkDescriptorSetLayoutBinding bindings[3]{};
-    for (int i = 0; i < 3; ++i)
+    VkDescriptorSetLayoutBinding bindings[4]{};
+	// 0 = albedo, 1 = normal, 2 = material properties, 3 = depth
+    for (int i = 0; i < 4; ++i)
     {
         bindings[i].binding = i; // this must match the shaders
         bindings[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;

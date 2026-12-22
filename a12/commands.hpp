@@ -12,7 +12,7 @@ void record_commands(
 );
 
 
-void record_overdraw_commands(
+void record_debug_commands(
     VkCommandBuffer aCmdBuff,
     FrameTargets aTargets,
     SceneContext aContext,

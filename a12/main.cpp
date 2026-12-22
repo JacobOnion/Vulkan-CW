@@ -147,7 +147,7 @@ int main() try
 
 	lut::PipelineLayout pipeLayout = create_pipeline_layout( window, sceneLayout.handle, modelLayout.handle );
 	lut::PipelineLayout debugPipeLayout = create_debug_pipeline_layout(window, sceneLayout.handle, modelLayout.handle);
-	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, fullscreenLayout.handle); // changed
+	lut::PipelineLayout fullscreenPipeLayout = create_post_processing_pipeline_layout(window, sceneLayout.handle, fullscreenLayout.handle); // changed
 	lut::Pipeline pipe = create_pipeline( window, pipeLayout.handle );
 	lut::Pipeline modelPipe = create_pipeline(window, pipeLayout.handle);
 	lut::Pipeline debugPipe = create_debug_pipeline(window, debugPipeLayout.handle);
@@ -158,6 +158,8 @@ int main() try
 	// Create intermediate render texture
 	//lut::Image renderTex = lut::create_render_texture2d(allocator, window.swapchainExtent.width, window.swapchainExtent.height);
 	lut::ImageWithView renderTexture = create_render_texture(window, allocator);
+	lut::ImageWithView normalsTexture = create_normal_texture(window, allocator);
+	lut::ImageWithView materialsTexture = create_material_texture(window, allocator);
 	lut::ImageWithView overdrawTexture = create_overdraw_texture(window, allocator);
 
 	// Create depth buffer
@@ -302,25 +304,44 @@ int main() try
 		}
 		templeMatDescriptorSets.push_back(MatDescriptor);
 	}
-	
+
+
+	ImageAndView depthTarget;
+	depthTarget.image = depthBuffer.image;
+	depthTarget.view = depthBuffer.view;
+
+	ImageAndView preRenderColor;
+	preRenderColor.image = renderTexture.image;
+	preRenderColor.view = renderTexture.view;
+
+	ImageAndView normalsTarget;
+	normalsTarget.image = normalsTexture.image;
+	normalsTarget.view = normalsTexture.view;
+
+	ImageAndView materialsTarget;
+	materialsTarget.image = materialsTexture.image;
+	materialsTarget.view = materialsTexture.view;
+
+	VkImageView colorViews[4] = { preRenderColor.view, normalsTarget.view,
+		materialsTarget.view, depthTarget.view };
 	
 	// Descriptor set for fullscreen render pass
 	VkDescriptorSet fullscreenDescriptors = lut::alloc_desc_set( window, dpool.handle, fullscreenLayout.handle ); // changed from objectLayout
 	{
-		VkWriteDescriptorSet desc[3]{}; // added 2 attachments
-		for (int i = 0; i < 3; ++i)
+		VkDescriptorImageInfo fullscreenInfo[4]{};
+		VkWriteDescriptorSet desc[4]{}; // added 3 attachments
+		for (int i = 0; i < 4; ++i)
 		{
-			VkDescriptorImageInfo fullscreenInfo{};
-			fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-			fullscreenInfo.imageView = renderTexture.view;
-			fullscreenInfo.sampler = defaultSampler.handle;
+			fullscreenInfo[i].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			fullscreenInfo[i].imageView = colorViews[i];
+			fullscreenInfo[i].sampler = defaultSampler.handle;
 
 			desc[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 			desc[i].dstSet = fullscreenDescriptors;
 			desc[i].dstBinding = i;
 			desc[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
 			desc[i].descriptorCount = 1;
-			desc[i].pImageInfo = &fullscreenInfo;
+			desc[i].pImageInfo = &fullscreenInfo[i];
 		}
 		
 		constexpr auto numSets = sizeof(desc)/sizeof(desc[0]);
@@ -348,8 +369,8 @@ int main() try
 			//REWRITE THIS
 				renderTexture = create_render_texture( window, allocator );
 
-				VkWriteDescriptorSet desc[3]{};
-				for (int i = 0; i < 3; ++i)
+				VkWriteDescriptorSet desc[4]{};
+				for (int i = 0; i < 4; ++i)
 				{
 					VkDescriptorImageInfo fullscreenInfo{};
 					fullscreenInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -457,9 +478,14 @@ int main() try
 		};
 		
 			// Select correct pipeline and layout depending on if debug views are enabled
-		lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
-		lut::Pipeline const& currentPipe = (gDebugView != DebugView::Off) ? debugPipe : pipe;
-		lut::Pipeline const& currentAlphaPipe = (gDebugView != DebugView::Off) ? debugPipe : alphaPipe;
+		//lut::PipelineLayout const& currentPipeLayout = (gDebugView != DebugView::Off) ? debugPipeLayout : pipeLayout;
+		//lut::Pipeline const& currentPipe = (gDebugView != DebugView::Off) ? debugPipe : pipe;
+		//lut::Pipeline const& currentAlphaPipe = (gDebugView != DebugView::Off) ? debugPipe : alphaPipe;
+
+
+		lut::PipelineLayout const& currentPipeLayout = pipeLayout;
+		lut::Pipeline const& currentPipe = pipe;
+		lut::Pipeline const& currentAlphaPipe = alphaPipe;
 
 
 		update_user_state( state, dt );
@@ -477,33 +503,18 @@ int main() try
 		static_assert(offsetof(SceneUniform, lightPos) == 204);
 		static_assert(offsetof(SceneUniform, lightCol) == 216);
 
-
+		// Moved imageandviews, might break resizing
 		ImageAndView colorTarget;
 		colorTarget.image = window.swapImages[imageIndex];
 		colorTarget.view = window.swapViews[imageIndex];
 
-		ImageAndView depthTarget;
-		depthTarget.image = depthBuffer.image;
-		depthTarget.view = depthBuffer.view;
-
-		ImageAndView preRenderColor;
-		preRenderColor.image = renderTexture.image;
-		preRenderColor.view = renderTexture.view;
+		FrameTargets targets = FrameTargets{ colorTarget,
+		 depthTarget,
+		 preRenderColor,
+		 normalsTarget,
+		 materialsTarget,
+		  window.swapchainExtent };
 		
-		ImageAndView normalsTarget;
-		normalsTarget.image = renderTexture.image;
-		normalsTarget.view = renderTexture.view;
-
-		ImageAndView materialsTarget;
-		materialsTarget.image = renderTexture.image;
-		materialsTarget.view = renderTexture.view;
-
-		FrameTargets targets = FrameTargets {colorTarget,
-			 depthTarget,
-			 preRenderColor,
-			 normalsTarget,
-			 materialsTarget,
-			  window.swapchainExtent};
 
 		SceneContext context = SceneContext {
 			currentPipeLayout.handle,
