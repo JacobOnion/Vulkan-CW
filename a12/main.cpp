@@ -512,10 +512,11 @@ int main() try
 			// Select correct pipeline and layout depending on if debug views are enabled
 		bool const debug = gDebugView != DebugView::Off;
 		bool const overdraw = gDebugView == DebugView::Overdraw;
+		bool const overshading = gDebugView == DebugView::OverShading;
 		
-		lut::PipelineLayout const& currentPipeLayout = overdraw ? pipeLayout : debug ? debugPipeLayout : pipeLayout;
-		lut::Pipeline const& currentPipe = overdraw ? overdrawPipe : debug ? debugPipe : pipe;
-		lut::Pipeline const& currentAlphaPipe = overdraw ? overdrawPipe : debug ? debugPipe : alphaPipe;
+		lut::PipelineLayout const& currentPipeLayout = (overdraw || overshading) ? pipeLayout : debug ? debugPipeLayout : pipeLayout;
+		lut::Pipeline const& currentPipe = overshading ? overshadingPipe : overdraw ? overdrawPipe : debug ? debugPipe : pipe;
+		lut::Pipeline const& currentAlphaPipe = overshading ? overshadingPipe : overdraw ? overdrawPipe : debug ? debugPipe : alphaPipe;
 
 
 		//lut::PipelineLayout const& currentPipeLayout = pipeLayout;
@@ -601,7 +602,7 @@ int main() try
 		//record and submit commands
 		assert( std::size_t(imageIndex) < window.swapImages.size() );
 		
-		if (gDebugView == DebugView::Overdraw)
+		if (gDebugView == DebugView::Overdraw || gDebugView == DebugView::OverShading)
 		{
 			context.fullscreenPipe = visualisationPipe.handle;
 			context.fullscreenPipelineLayout = overdrawPipeLayout.handle;
@@ -671,6 +672,10 @@ namespace
 		if (GLFW_KEY_5 == aKey && GLFW_PRESS == aAction)
 		{
 			gDebugView = DebugView::Overdraw;
+		}
+		if (GLFW_KEY_6 == aKey && GLFW_PRESS == aAction)
+		{
+			gDebugView = DebugView::OverShading;
 		}
 
 		if( GLFW_KEY_0 == aKey && GLFW_PRESS == aAction )
